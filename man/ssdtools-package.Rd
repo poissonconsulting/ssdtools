@@ -25,8 +25,8 @@ Useful links:
 Authors:
 \itemize{
   \item Joe Thorley \email{joe@poissonconsulting.ca} (\href{https://orcid.org/0000-0002-7683-4592}{ORCID})
-  \item Rebecca Fisher \email{R.Fisher@aims.gov.au}
-  \item David Fox \email{david.fox@environmetrics.net.au}
+  \item Rebecca Fisher \email{R.Fisher@aims.gov.au} (\href{https://orcid.org/0000-0001-5148-6731}{ORCID})
+  \item David Fox \email{david.fox@environmetrics.net.au} (\href{https://orcid.org/0000-0002-3178-7243}{ORCID})
   \item Carl Schwarz
 }
 
