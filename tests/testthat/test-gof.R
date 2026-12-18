@@ -21,7 +21,9 @@ test_that("gof paper also", {
   gof_statistic <- ssd_gof(fits, wt = TRUE)
   expect_snapshot_data(gof_statistic, "gof_statistic")
 
-  gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  lifecycle::expect_deprecated(
+    gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  )
   expect_snapshot_data(gof, "gof")
 })
 
@@ -53,7 +55,9 @@ test_that("gof censored same parameters2", {
   gof_statistic <- ssd_gof(fits, wt = TRUE)
   expect_snapshot_data(gof_statistic, "gof_statistic2")
 
-  gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  lifecycle::expect_deprecated(
+    gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  )
   expect_snapshot_data(gof, "gof2")
 })
 
@@ -71,7 +75,9 @@ test_that("gof censored same parameters5", {
   gof_statistic <- ssd_gof(fits, wt = TRUE)
   expect_snapshot_data(gof_statistic, "gof_statistic5")
 
-  gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  lifecycle::expect_deprecated(
+    gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  )
   expect_snapshot_data(gof, "gof5")
 })
 
@@ -89,7 +95,9 @@ test_that("gof censored same diff parameters", {
   gof_statistic <- ssd_gof(fits, wt = TRUE)
   expect_snapshot_data(gof_statistic, "gof_statisticn")
 
-  gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  lifecycle::expect_deprecated(
+    gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  )
   expect_snapshot_data(gof, "gofn")
 })
 
@@ -145,11 +153,13 @@ test_that("gof round = FALSE rounds nothing", {
   expect_false(isTRUE(all.equal(raw$wt, round(raw$wt, 3), tolerance = 1e-10)))
   expect_snapshot_data(raw, "gof_unrounded")
 
+  withr::local_options(lifecycle_verbosity = "quiet")
   raw <- ssd_gof(fits, pvalue = TRUE, wt = TRUE, round = FALSE)
   expect_snapshot_data(raw, "gof_unrounded_pvalue")
 })
 
 test_that("gof rounds p-values to 2 significant figures", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   fits <- ssd_fit_dists(ssddata::ccme_boron)
   gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
   raw <- ssd_gof(fits, pvalue = TRUE, wt = TRUE, round = FALSE)
@@ -174,4 +184,54 @@ test_that("gof rounds with missing statistics and the deprecated weight column",
 test_that("gof round must be a flag", {
   fits <- ssd_fit_dists(ssddata::ccme_boron)
   expect_error(ssd_gof(fits, wt = TRUE, round = 1), "`round` must be a flag")
+})
+
+test_that("gof svalue returns the s-values of the tests", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  raw <- ssd_gof(fits, svalue = TRUE, wt = TRUE, round = FALSE)
+  withr::local_options(lifecycle_verbosity = "quiet")
+  pvalue <- ssd_gof(fits, pvalue = TRUE, wt = TRUE, round = FALSE)
+
+  for (col in c("ad", "ks", "cvm")) {
+    expect_equal(raw[[col]], -log2(pvalue[[col]]))
+    expect_true(all(raw[[col]] >= 0))
+  }
+  others <- setdiff(names(raw), c("ad", "ks", "cvm"))
+  expect_identical(raw[others], pvalue[others])
+  expect_snapshot_data(raw, "gof_unrounded_svalue")
+})
+
+test_that("gof rounds s-values to 1 decimal place", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  gof <- ssd_gof(fits, svalue = TRUE, wt = TRUE)
+  raw <- ssd_gof(fits, svalue = TRUE, wt = TRUE, round = FALSE)
+
+  for (col in c("ad", "ks", "cvm")) {
+    expect_identical(gof[[col]], round(raw[[col]], 1))
+  }
+  expect_snapshot_data(gof, "gof_svalue")
+})
+
+test_that("gof svalue missing with fewer than 8 observations", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron[1:7, ], dists = c("lnorm", "gamma"))
+  gof <- ssd_gof(fits, svalue = TRUE, wt = TRUE)
+  expect_identical(gof$ad, c(NA_real_, NA_real_))
+})
+
+test_that("gof pvalue = TRUE is deprecated", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  lifecycle::expect_deprecated(
+    ssd_gof(fits, pvalue = TRUE, wt = TRUE),
+    "svalue"
+  )
+  expect_no_condition(ssd_gof(fits, pvalue = FALSE, wt = TRUE))
+})
+
+test_that("gof svalue must be a flag and not combined with pvalue", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  expect_error(ssd_gof(fits, svalue = 1, wt = TRUE), "`svalue` must be a flag")
+  expect_error(
+    ssd_gof(fits, pvalue = TRUE, svalue = TRUE, wt = TRUE),
+    "`pvalue` and `svalue` must not both be TRUE"
+  )
 })

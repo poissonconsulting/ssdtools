@@ -143,7 +143,7 @@ and three information criteria
 - Akaike's Information Criterion corrected for sample size (`AICc`) and
 - Bayesian Information Criterion (`BIC`)
 
-Note if `ssd_gof()` is called with `pvalue = TRUE` then the p-values rather than the statistics are returned for the ad, ks and cvm tests.
+Note if `ssd_gof()` is called with `svalue = TRUE` then the s-values (the negative log to base 2 of the p-values) rather than the statistics are returned for the ad, ks and cvm tests.
 
 Following @burnham_model_2002 we recommend the `AICc` for model selection.
 The best predictive model is that with the lowest `AICc` (indicated by the model with a `delta` value of 0 in the goodness of fit table).

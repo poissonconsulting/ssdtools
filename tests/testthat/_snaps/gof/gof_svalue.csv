@@ -1,0 +1,7 @@
+dist,npars,nobs,log_lik,aic,aicc,delta,wt,bic,ad,ks,cvm,at_bound,computable
+gamma,2,28,-116.8,237.6,238.1,0,0.357,240.3,0.3,0.3,0.2,FALSE,TRUE
+lgumbel,2,28,-120.1,244.2,244.7,6.6,0.013,246.9,1.1,1,1.2,FALSE,TRUE
+llogis,2,28,-118.5,241,241.5,3.4,0.066,243.7,0.4,0.1,0.3,FALSE,TRUE
+lnorm,2,28,-117.5,239,239.5,1.4,0.177,241.7,0.4,0.1,0.4,FALSE,TRUE
+lnorm_lnorm,5,28,-115.2,240.4,243.1,5,0.03,247,0.1,0.2,0.1,FALSE,TRUE
+weibull,2,28,-116.8,237.6,238.1,0,0.357,240.3,0.3,0.3,0.2,FALSE,TRUE
