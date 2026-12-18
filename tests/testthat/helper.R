@@ -33,9 +33,25 @@ save_csv <- function(x) {
 expect_snapshot_plot <- function(x, name) {
   testthat::skip_on_os("windows")
   testthat::skip_on_os("linux")
+  testthat::skip_if_not_installed("png")
 
   path <- save_png(x)
-  testthat::expect_snapshot_file(path, paste0(name, ".png"))
+  testthat::expect_snapshot_file(
+    path,
+    paste0(name, ".png"),
+    compare = compare_png
+  )
+}
+
+# Anti-aliasing differs by a few colour levels between macOS versions,
+# whereas a change to the plot moves pixels by most of the colour range.
+compare_png <- function(old, new, tolerance = 8 / 255) {
+  old <- png::readPNG(old)
+  new <- png::readPNG(new)
+  if (!identical(dim(old), dim(new))) {
+    return(FALSE)
+  }
+  max(abs(old - new)) <= tolerance
 }
 
 expect_snapshot_boot_data <- function(
