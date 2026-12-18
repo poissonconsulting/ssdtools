@@ -98,3 +98,18 @@ test_that("gof fits2.3", {
   gof <- ssd_gof(fits, wt = TRUE)
   expect_snapshot_data(gof, "gof23")
 })
+
+test_that("gof statistics missing with fewer than 8 observations", {
+  dists <- c("lnorm", "gamma")
+  fits7 <- ssd_fit_dists(ssddata::ccme_boron[1:7, ], dists = dists)
+  gof7 <- ssd_gof(fits7, wt = TRUE)
+  expect_identical(gof7$ad, c(NA_real_, NA_real_))
+  expect_identical(gof7$ks, c(NA_real_, NA_real_))
+  expect_identical(gof7$cvm, c(NA_real_, NA_real_))
+  expect_false(anyNA(gof7$aicc))
+
+  fits8 <- ssd_fit_dists(ssddata::ccme_boron[1:8, ], dists = dists)
+  gof8 <- ssd_gof(fits8, wt = TRUE)
+  expect_false(anyNA(gof8[c("ad", "ks", "cvm")]))
+  expect_identical(names(gof7), names(gof8))
+})
