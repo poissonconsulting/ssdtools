@@ -43,7 +43,16 @@
 #' where `delta` and `wt` are based on `aic` for censored data
 #' and `aicc` for non-censored data.
 #'
+#' By default the values are rounded for reporting:
+#' the log-likelihood, information criteria, and `delta` to 1 decimal place,
+#' `wt` to 3 decimal places,
+#' the test statistics to 3 significant figures,
+#' and their p-values to 2 significant figures.
+#' Calculations should be performed on the unrounded values
+#' (`round = FALSE`).
+#'
 #' @inheritParams params
+#' @param round A flag specifying whether to round the values for reporting.
 #' @return A tbl data frame of the gof statistics.
 #' @seealso [`glance.fitdists()`]
 #' @export
@@ -52,6 +61,15 @@
 #' ssd_gof(fits, wt = TRUE)
 ssd_gof <- function(x, ...) {
   UseMethod("ssd_gof")
+}
+
+round_gof <- function(gof, pvalue) {
+  decimal <- c("log_lik", "aic", "aicc", "bic", "delta")
+  tests <- c("ad", "ks", "cvm")
+  gof[decimal] <- lapply(gof[decimal], round, digits = 1)
+  gof$wt <- round(gof$wt, 3)
+  gof[tests] <- lapply(gof[tests], signif, digits = if (pvalue) 2 else 3)
+  gof
 }
 
 .tests_tmbfit <- function(x, data, pvalue) {
@@ -69,9 +87,16 @@ ssd_gof <- function(x, ...) {
 #' @export
 #' @examples
 #' ssd_gof(fits, pvalue = TRUE, wt = TRUE)
-ssd_gof.fitdists <- function(x, ..., pvalue = FALSE, wt = FALSE) {
+ssd_gof.fitdists <- function(
+  x,
+  ...,
+  pvalue = FALSE,
+  wt = FALSE,
+  round = TRUE
+) {
   chk_unused(...)
   chk_flag(pvalue)
+  chk_flag(round)
 
   if (vld_flag(wt) && !wt) {
     lifecycle::deprecate_soft(
@@ -97,8 +122,9 @@ ssd_gof.fitdists <- function(x, ..., pvalue = FALSE, wt = FALSE) {
     gof <- cbind(gof, tests)
     gof <- as_tibble(gof)
   }
-  gof$wt <- round(gof$wt, 3)
-  gof$delta <- round(gof$delta, 3)
+  if (round) {
+    gof <- round_gof(gof, pvalue = pvalue)
+  }
   gof[c("dist", "ad", "ks", "cvm", "aic", "aicc", "bic", "delta", "wt")]
 
   if (!wt) {

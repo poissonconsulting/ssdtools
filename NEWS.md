@@ -9,6 +9,9 @@
 
 - `ssd_ecd(ties.method)` is now defunct.
 
+- `ssd_gof()` now rounds all its values by default, with `delta` to 1 rather than 3 decimal places, as its new `round` argument defaults to `TRUE` (poissonconsulting/ssdtools#223).
+  Use `round = FALSE` to get the unrounded values, which now include `delta` and `wt`.
+
 - `ssd_wqg_bc()` and `ssd_wqg_burrlioz()` are now defunct.
 
 ## Additions
