@@ -96,3 +96,64 @@ test_that("ssd_fit_bcanz retains lnorm_lnorm without ties", {
   fit <- ssd_fit_bcanz(ssddata::ccme_boron)
   expect_true("lnorm_lnorm" %in% names(fit))
 })
+
+test_that("ssd_hc_bcanz messages when adjacent estimates round to the same value", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  withr::local_seed(99)
+  expect_message(
+    hc <- ssd_hc_bcanz(
+      fits,
+      proportion = c(0.21, 0.05, 0.2),
+      ci = TRUE,
+      nboot = 10,
+      min_pboot = 0
+    ),
+    "^The estimates for proportions 0\\.2 and 0\\.21 are equal after rounding\\.$"
+  )
+  expect_identical(hc$proportion, c(0.21, 0.05, 0.2))
+  expect_identical(hc$est, c(5, 1.3, 5))
+
+  withr::local_seed(99)
+  unrounded <- expect_no_message(
+    ssd_hc_bcanz(
+      fits,
+      proportion = c(0.21, 0.05, 0.2),
+      ci = TRUE,
+      nboot = 10,
+      min_pboot = 0,
+      round = FALSE
+    )
+  )
+  expect_false(unrounded$est[1] == unrounded$est[3])
+})
+
+test_that("ssd_hc_bcanz does not message when no adjacent estimates are equal", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  withr::local_seed(99)
+  expect_no_message(
+    ssd_hc_bcanz(fits, ci = TRUE, nboot = 10, min_pboot = 0)
+  )
+  expect_no_message(ssd_hc_bcanz(fits))
+})
+
+test_that("msg_tied_hc names each pair of adjacent tied proportions", {
+  hc <- data.frame(
+    proportion = c(0.2, 0.01, 0.1, 0.05),
+    est = c(5, 1, 5, 1)
+  )
+  expect_message(
+    msg_tied_hc(hc),
+    "^The estimates for proportions 0\\.01 and 0\\.05, and 0\\.1 and 0\\.2 are equal after rounding\\.$"
+  )
+  hc$est <- c(5, 1, NA, 1)
+  expect_message(
+    msg_tied_hc(hc),
+    "^The estimates for proportions 0\\.01 and 0\\.05 are equal after rounding\\.$"
+  )
+  hc$est <- c(5, 1, 3, 2)
+  expect_no_message(msg_tied_hc(hc))
+  expect_no_message(msg_tied_hc(hc[1, ]))
+  expect_no_message(msg_tied_hc(hc[0, ]))
+})

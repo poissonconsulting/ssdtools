@@ -18,6 +18,8 @@
 
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
 
+- `ssd_hc_bcanz()` now gives a message when rounding makes the estimates for two adjacent proportions equal (poissonconsulting/ssdtools#219).
+
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
 
 - Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).

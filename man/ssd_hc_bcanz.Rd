@@ -58,6 +58,12 @@ Gets hazard concentrations with confidence intervals that protect
 BC, Canada, Australia and New Zealand for official guidelines.
 This function can take several minutes to run with recommended 10,000 iterations.
 }
+\details{
+A message is given when rounding makes the estimates for two adjacent
+proportions equal.
+The values are left unchanged as the ANZG guidance leaves the resolution
+to the jurisdiction.
+}
 \examples{
 fits <- ssd_fit_bcanz(ssddata::ccme_boron)
 ssd_hc_bcanz(fits, nboot = 100)
