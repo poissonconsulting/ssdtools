@@ -113,3 +113,65 @@ test_that("gof statistics missing with fewer than 8 observations", {
   expect_false(anyNA(gof8[c("ad", "ks", "cvm")]))
   expect_identical(names(gof7), names(gof8))
 })
+
+test_that("gof rounds by default", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  gof <- ssd_gof(fits, wt = TRUE)
+  raw <- ssd_gof(fits, wt = TRUE, round = FALSE)
+
+  expect_identical(names(gof), names(raw))
+  for (col in c("log_lik", "aic", "aicc", "bic", "delta")) {
+    expect_identical(gof[[col]], round(raw[[col]], 1))
+  }
+  expect_identical(gof$wt, round(raw$wt, 3))
+  for (col in c("ad", "ks", "cvm")) {
+    expect_identical(gof[[col]], signif(raw[[col]], 3))
+  }
+  expect_identical(
+    gof[c("dist", "npars", "nobs")],
+    raw[c("dist", "npars", "nobs")]
+  )
+  expect_identical(ssd_gof(fits, wt = TRUE, round = TRUE), gof)
+})
+
+test_that("gof round = FALSE rounds nothing", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  raw <- ssd_gof(fits, wt = TRUE, round = FALSE)
+  glance <- glance(fits, wt = TRUE)
+
+  expect_identical(raw$delta, glance$delta)
+  expect_identical(raw$wt, glance$wt)
+  expect_identical(raw$aicc, glance$aicc)
+  expect_false(isTRUE(all.equal(raw$wt, round(raw$wt, 3), tolerance = 1e-10)))
+  expect_snapshot_data(raw, "gof_unrounded")
+
+  raw <- ssd_gof(fits, pvalue = TRUE, wt = TRUE, round = FALSE)
+  expect_snapshot_data(raw, "gof_unrounded_pvalue")
+})
+
+test_that("gof rounds p-values to 2 significant figures", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  gof <- ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+  raw <- ssd_gof(fits, pvalue = TRUE, wt = TRUE, round = FALSE)
+
+  for (col in c("ad", "ks", "cvm")) {
+    expect_identical(gof[[col]], signif(raw[[col]], 2))
+  }
+  expect_identical(gof$aicc, round(raw$aicc, 1))
+})
+
+test_that("gof rounds with missing statistics and the deprecated weight column", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron[1:7, ], dists = c("lnorm", "gamma"))
+  gof <- ssd_gof(fits, wt = TRUE)
+  expect_identical(gof$ad, c(NA_real_, NA_real_))
+  expect_identical(gof$aicc, round(glance(fits, wt = TRUE)$aicc, 1))
+
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  lifecycle::expect_deprecated(gof <- ssd_gof(fits, wt = FALSE))
+  expect_identical(gof$weight, round(glance(fits, wt = TRUE)$wt, 3))
+})
+
+test_that("gof round must be a flag", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  expect_error(ssd_gof(fits, wt = TRUE, round = 1), "`round` must be a flag")
+})

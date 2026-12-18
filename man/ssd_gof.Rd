@@ -7,7 +7,7 @@
 \usage{
 ssd_gof(x, ...)
 
-\method{ssd_gof}{fitdists}(x, ..., pvalue = FALSE, wt = FALSE)
+\method{ssd_gof}{fitdists}(x, ..., pvalue = FALSE, wt = FALSE, round = TRUE)
 }
 \arguments{
 \item{x}{The object.}
@@ -17,6 +17,8 @@ ssd_gof(x, ...)
 \item{pvalue}{A flag specifying whether to return p-values or the statistics (default) for the various tests.}
 
 \item{wt}{A flag specifying whether to return the Akaike weight as "wt" instead of "weight".}
+
+\item{round}{A flag specifying whether to round the values for reporting.}
 }
 \value{
 A tbl data frame of the gof statistics.
@@ -47,6 +49,15 @@ In the case of an object of class fitdists the function also returns
 }
 where \code{delta} and \code{wt} are based on \code{aic} for censored data
 and \code{aicc} for non-censored data.
+}
+\details{
+By default the values are rounded for reporting:
+the log-likelihood, information criteria, and \code{delta} to 1 decimal place,
+\code{wt} to 3 decimal places,
+the test statistics to 3 significant figures,
+and their p-values to 2 significant figures.
+Calculations should be performed on the unrounded values
+(\code{round = FALSE}).
 }
 \section{Methods (by class)}{
 \itemize{
