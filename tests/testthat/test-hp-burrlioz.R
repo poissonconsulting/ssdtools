@@ -102,3 +102,14 @@ test_that("ssd_hp_burrlioz gets estimates with burrIII3 parametric", {
   })
   expect_snapshot_data(hp_burrIII3, "hp_burrIII3_parametric")
 })
+
+test_that("ssd_hp fitburrlioz returns percentages by default", {
+  fit <- ssd_fit_burrlioz(ssddata::ccme_boron)
+
+  lifecycle::expect_deprecated(
+    percent <- ssd_hp(fit, conc = 1),
+    "proportion = FALSE"
+  )
+  proportion <- ssd_hp(fit, conc = 1, proportion = TRUE)
+  expect_equal(percent$est, proportion$est * 100)
+})
