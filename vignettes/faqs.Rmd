@@ -53,6 +53,36 @@ subset <- dists[c("gamma", "lnorm")]
 names(subset)
 ```
 
+### What does rescaling the concentrations do?
+
+By default `ssd_fit_dists()` fits the distributions to the concentrations as supplied (`rescale = FALSE`).
+The `rescale` argument provides two alternatives:
+
+- `rescale = TRUE` (or `"geomean"`) divides the concentrations by the geometric mean of the minimum and maximum positive finite values; and
+- `rescale = "odds"` converts concentrations that are proportions (between 0 and 1) to odds.
+
+Some distributions can fail to fit depending on the units of the concentrations.
+Rescaling only changes the scale of the data, which can allow a distribution that failed on the original values to fit.
+It can also increase the proportion of bootstrap samples that fit (`pboot`) when estimating confidence intervals.
+As the current distributions are mostly stable, rescaling is seldom required.
+
+The hazard concentrations are returned on the original scale, whereas the parameter estimates are on the rescaled scale.
+
+```{r}
+library(ssdtools)
+
+dists <- ssd_fit_dists(ssddata::ccme_boron)
+rescaled <- ssd_fit_dists(ssddata::ccme_boron, rescale = TRUE)
+
+ssd_hc(dists)$est
+ssd_hc(rescaled)$est
+
+estimates(dists$lnorm)
+estimates(rescaled$lnorm)
+```
+
+In shinyssdtools the Rescale checkbox corresponds to `rescale = TRUE`.
+
 <div id="refs"></div>
 
 ```{r, results = "asis", echo = FALSE}
