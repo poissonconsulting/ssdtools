@@ -120,7 +120,7 @@ ssd_plot <- function(
   theme_classic = FALSE
 ) {
   if (lifecycle::is_present(size)) {
-    lifecycle::deprecate_soft(
+    lifecycle::deprecate_warn(
       "2.1.0",
       "ssd_plot(size)",
       "ssd_plot(label_size)",

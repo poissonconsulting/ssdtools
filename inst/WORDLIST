@@ -34,6 +34,7 @@ Mises
 Multimodel
 ORCID
 Posthuma
+README
 Reparamaterized
 Rmd
 SSD
@@ -57,6 +58,8 @@ WQBs
 Warne
 Wilk
 Yanagihara
+abind
+actuar
 agumented
 al
 analysed
@@ -95,13 +98,14 @@ forall
 frac
 funder
 ge
-geomean
 geom's
+geomean
 geoms
 geq
 gg
 ggplot
 ggproto
+ggtext
 gof
 gompertz
 grey
@@ -148,6 +152,7 @@ parametrically
 pareto
 plyr
 pmix
+poissonconsulting
 pred
 priori
 purrr
@@ -169,6 +174,7 @@ simeq
 specfying
 ssd
 ssddata
+ssdvignettes
 summarising
 summmarized
 tbl
@@ -176,10 +182,12 @@ textstyle
 th
 tibble
 tibbles
+tidyselect
 tidyverse
 tmbfit
 toxicant
 unmapped
+unrounded
 von
 weibull
 widehat

@@ -18,56 +18,40 @@
 #' Water Quality Guideline for British Columbia
 #' `r lifecycle::badge("deprecated")`
 #'
-#' Calculates the 5% Hazard Concentration using `ssd_fit_bcanz()`
-#' and `ssd_hc()`.
+#' Defunct for [`ssd_fit_bcanz()`] and [`ssd_hc_bcanz()`].
 #'
 #' @inheritParams params
 #'
-#' @return A tibble of the 5% hazard concentration with 95% confidence intervals.
+#' @return An error.
 #' @family wqg
-#' @seealso [`ssd_fit_bcanz()`] and [`ssd_hc()`]
+#' @seealso [`ssd_fit_bcanz()`] and [`ssd_hc_bcanz()`]
 #' @keywords internal
 #' @export
-#'
-#' @examples
-#' \dontrun{
-#' ssd_wqg_bc(ssddata::ccme_boron)
-#' }
 ssd_wqg_bc <- function(data, left = "Conc") {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "2.0.0",
     "ssd_wqg_bc()",
     details = "Please use `ssd_fit_bcanz()` and `ssd_hc_bcanz()` instead."
   )
-  fits <- ssd_fit_bcanz(data, left = left)
-  ssd_hc_bcanz(fits)
 }
 
 
 #' Water Quality Guideline for Burrlioz
 #' `r lifecycle::badge("deprecated")`
 #'
-#' Calculates the 5% Hazard Concentration using `ssd_fit_burrlioz()`
-#' and `ssd_hc()`.
+#' Defunct for [`ssd_fit_burrlioz()`] and [`ssd_hc()`].
 #'
 #' @inheritParams params
 #'
-#' @return A tibble of the 5% hazard concentration with 95% confidence intervals.
+#' @return An error.
 #' @family wqg
 #' @seealso [`ssd_fit_burrlioz()`] and [`ssd_hc()`]
 #' @keywords internal
 #' @export
-#'
-#' @examples
-#' \dontrun{
-#' ssd_wqg_burrlioz(ssddata::ccme_boron)
-#' }
 ssd_wqg_burrlioz <- function(data, left = "Conc") {
-  lifecycle::deprecate_warn(
+  lifecycle::deprecate_stop(
     "2.0.0",
     "ssd_wqg_burrlioz()",
     details = "Please use `ssd_fit_burrlioz()` and `ssd_hc()` instead."
   )
-  fit <- ssd_fit_burrlioz(data, left = left, rescale = FALSE)
-  ssd_hc(fit, ci = TRUE, nboot = 10000)
 }

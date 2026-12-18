@@ -73,12 +73,18 @@ test_that("ssd_fit_bcanz drops lnorm_lnorm collapsed onto tied values", {
     130.50168925218799
   ))
   expect_warning(
-    fit <- ssd_fit_bcanz(data),
-    "Distribution 'lnorm_lnorm' failed to fit.*collapsed onto tied values"
+    expect_warning(
+      fit <- ssd_fit_bcanz(data),
+      "Distribution 'lnorm_lnorm' failed to fit.*collapsed onto tied values"
+    ),
+    "tied at the maximum"
   )
   expect_identical(names(fit), c("gamma", "lgumbel", "llogis", "lnorm", "weibull"))
 
-  fit_no_mix <- ssd_fit_bcanz(data, dists = ssd_dists_bcanz(npars = 2))
+  expect_warning(
+    fit_no_mix <- ssd_fit_bcanz(data, dists = ssd_dists_bcanz(npars = 2)),
+    "tied at the maximum"
+  )
   expect_equal(
     ssd_hc(fit, ci = FALSE)$est,
     ssd_hc(fit_no_mix, ci = FALSE)$est

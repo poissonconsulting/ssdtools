@@ -13,19 +13,13 @@ ssd_wqg_bc(data, left = "Conc")
 \item{left}{A string of the column in data with the concentrations.}
 }
 \value{
-A tibble of the 5\% hazard concentration with 95\% confidence intervals.
+An error.
 }
 \description{
-Calculates the 5\% Hazard Concentration using \code{ssd_fit_bcanz()}
-and \code{ssd_hc()}.
-}
-\examples{
-\dontrun{
-ssd_wqg_bc(ssddata::ccme_boron)
-}
+Defunct for \code{\link[=ssd_fit_bcanz]{ssd_fit_bcanz()}} and \code{\link[=ssd_hc_bcanz]{ssd_hc_bcanz()}}.
 }
 \seealso{
-\code{\link[=ssd_fit_bcanz]{ssd_fit_bcanz()}} and \code{\link[=ssd_hc]{ssd_hc()}}
+\code{\link[=ssd_fit_bcanz]{ssd_fit_bcanz()}} and \code{\link[=ssd_hc_bcanz]{ssd_hc_bcanz()}}
 
 Other wqg:
 \code{\link[=ssd_wqg_burrlioz]{ssd_wqg_burrlioz()}}

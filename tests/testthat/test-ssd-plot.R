@@ -146,3 +146,9 @@ test_that("ssd_plot deci mark", {
     expect_snapshot_plot(ssd_plot(data, boron_pred), "boron_decimark2")
   })
 })
+
+test_that("ssd_plot size is deprecated", {
+  lifecycle::expect_deprecated(
+    ssd_plot(ssddata::ccme_boron, boron_pred, size = 5)
+  )
+})
