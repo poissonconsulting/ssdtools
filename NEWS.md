@@ -9,6 +9,8 @@
 
 - `ssd_ecd(ties.method)` is now defunct.
 
+- `ssd_wqg_bc()` and `ssd_wqg_burrlioz()` are now defunct.
+
 ## Additions
 
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
@@ -24,6 +26,8 @@
 - Soft-deprecated `ssd_ecd()` and `ssd_ecd_data()` for `ssd_ecdf()` and `ssd_ecdf_data()` (poissonconsulting/ssdtools#153).
 
 - `comma_signif()` now warns that it is deprecated.
+
+- `ssd_hc(percent)` and `ssd_plot(size)` now warn that they are deprecated.
 
 ## Bug Fixes
 

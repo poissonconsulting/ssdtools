@@ -69,7 +69,7 @@ ssd_hc <- function(x, ...) {
 # validate it. Shared by the ssd_hc() and predict() methods.
 .hc_proportion <- function(percent, proportion) {
   if (lifecycle::is_present(percent)) {
-    lifecycle::deprecate_soft(
+    lifecycle::deprecate_warn(
       "2.0.0",
       "ssd_hc(percent)",
       "ssd_hc(proportion)",

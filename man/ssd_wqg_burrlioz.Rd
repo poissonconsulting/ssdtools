@@ -13,16 +13,10 @@ ssd_wqg_burrlioz(data, left = "Conc")
 \item{left}{A string of the column in data with the concentrations.}
 }
 \value{
-A tibble of the 5\% hazard concentration with 95\% confidence intervals.
+An error.
 }
 \description{
-Calculates the 5\% Hazard Concentration using \code{ssd_fit_burrlioz()}
-and \code{ssd_hc()}.
-}
-\examples{
-\dontrun{
-ssd_wqg_burrlioz(ssddata::ccme_boron)
-}
+Defunct for \code{\link[=ssd_fit_burrlioz]{ssd_fit_burrlioz()}} and \code{\link[=ssd_hc]{ssd_hc()}}.
 }
 \seealso{
 \code{\link[=ssd_fit_burrlioz]{ssd_fit_burrlioz()}} and \code{\link[=ssd_hc]{ssd_hc()}}
