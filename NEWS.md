@@ -1,6 +1,6 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# ssdtools 2.8.0
+# ssdtools 2.7.0.9001
 
 ## Breaking Changes
 
