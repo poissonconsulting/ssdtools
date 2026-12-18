@@ -86,7 +86,7 @@ ssd_gof.fitdists <- function(x, ..., pvalue = FALSE, wt = FALSE) {
   gof <- glance(x, wt = TRUE)
   gof$bic <- -2 * gof$log_lik + log(gof$nobs) * gof$npars
 
-  if (is.na(gof$nobs[1] || gof$nobs[1] < 8)) {
+  if (is.na(gof$nobs[1]) || gof$nobs[1] < 8) {
     gof$ad <- NA_real_
     gof$ks <- NA_real_
     gof$cvm <- NA_real_
