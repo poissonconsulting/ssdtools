@@ -93,6 +93,11 @@ ssd_fit_bcanz <- function(
 #' BC, Canada, Australia and New Zealand for official guidelines.
 #' This function can take several minutes to run with recommended 10,000 iterations.
 #'
+#' A message is given when rounding makes the estimates for two adjacent
+#' proportions equal.
+#' The values are left unchanged as the ANZG guidance leaves the resolution
+#' to the jurisdiction.
+#'
 #' @inheritParams params
 #' @return A tibble of corresponding hazard concentrations.
 #' @seealso [`ssd_hc()`].
@@ -113,7 +118,7 @@ ssd_hc_bcanz <- function(
   round = ci
 ) {
   chk_unused(...)
-  ssd_hc(
+  hc <- ssd_hc(
     x,
     proportion = proportion,
     average = average,
@@ -129,6 +134,25 @@ ssd_hc_bcanz <- function(
     save_to = NULL,
     control = NULL,
     round = round
+  )
+  if (round) {
+    msg_tied_hc(hc)
+  }
+  hc
+}
+
+msg_tied_hc <- function(hc) {
+  hc <- hc[!is.na(hc$est), c("proportion", "est")]
+  hc <- hc[order(hc$proportion), ]
+  tied <- which(diff(hc$est) == 0)
+  if (!length(tied)) {
+    return(invisible())
+  }
+  pairs <- paste(hc$proportion[tied], "and", hc$proportion[tied + 1])
+  msg(
+    "The estimates for proportions ",
+    cc(pairs, conj = ", and ", brac = ""),
+    " are equal after rounding."
   )
 }
 
