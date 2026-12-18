@@ -1,9 +1,51 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# ssdtools 2.7.0.9000
+# ssdtools 2.8.0
 
-- Switching to development version.
+## Breaking Changes
 
+- `ssd_hc_bcanz(ci = TRUE)` and `ssd_hp_bcanz(ci = TRUE)` now return rounded values as their new `round` argument defaults to `ci` (#408, poissonconsulting/ssdtools#213).
+  Use `round = FALSE` to get the unrounded values.
+
+- `ssd_ecd(ties.method)` is now defunct.
+
+## Additions
+
+- Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
+
+- Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
+
+- Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).
+
+- Added `samples = FALSE` and `save_to = NULL` arguments to `predict.fitdists()` (#452).
+
+## Deprecations
+
+- Soft-deprecated `ssd_ecd()` and `ssd_ecd_data()` for `ssd_ecdf()` and `ssd_ecdf_data()` (poissonconsulting/ssdtools#153).
+
+- `comma_signif()` now warns that it is deprecated.
+
+## Bug Fixes
+
+- Scoped all internal function lookups by name to the ssdtools namespace so that functions of the same name in attached packages or the global environment are no longer called (poissonconsulting/ssdtools#187).
+
+- `ssd_fit_dists()` and `ssd_fit_bcanz()` now drop, with a warning, fits whose scale parameters collapse onto tied values, which previously could receive all the AICc weight (poissonconsulting/ssdtools#206).
+
+- `ssd_pinvpareto()` is now 0 below and 1 above the support of the distribution.
+
+- `ssd_qinvpareto()`, `ssd_qlnorm_lnorm()`, `ssd_qlogis_logis()`, and `ssd_qmulti()` now return the limits of the support of the distribution for probabilities of 0 and 1 (poissonconsulting/ssdtools#195).
+
+## Modifications
+
+- `ssd_fit_dists()` and `ssd_fit_bcanz()` now warn when at least three and at least 25% of the uncensored values are tied at the minimum or maximum, as occurs when censored values are entered as exact values (#371).
+
+- The `ssd_p*()` and `ssd_q*()` functions are faster when the parameters are scalars, particularly `ssd_pmulti()` and `ssd_qmulti()` (poissonconsulting/ssdtools#197).
+
+## Documentation
+
+- Added a FAQ on subsetting fitted distributions with the `[` operator (poissonconsulting/ssdtools#148).
+
+- Added ORCIDs for Rebecca Fisher and David Fox.
 
 # ssdtools 2.7.0
 
