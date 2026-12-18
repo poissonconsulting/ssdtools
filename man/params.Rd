@@ -168,7 +168,7 @@ remove them with a warning.}
 
 \item{proportion}{A numeric vector of proportion values to estimate hazard concentrations for.}
 
-\item{pvalue}{A flag specifying whether to return p-values or the statistics (default) for the various tests.}
+\item{pvalue}{A flag specifying whether to return p-values or the statistics (default) for the various tests. Deprecated for \code{svalue = TRUE}. \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
 
 \item{pred}{A data frame of the predictions.}
 

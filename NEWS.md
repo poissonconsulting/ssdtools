@@ -18,6 +18,8 @@
 
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
 
+- Added a `svalue = FALSE` argument to `ssd_gof()` to return the s-values of the Anderson-Darling, Kolmogorov-Smirnov, and Cramer-von Mises tests (poissonconsulting/ssdtools#228).
+
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
 
 - Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).
@@ -29,6 +31,8 @@
 - Soft-deprecated `ssd_ecd()` and `ssd_ecd_data()` for `ssd_ecdf()` and `ssd_ecdf_data()` (poissonconsulting/ssdtools#153).
 
 - `comma_signif()` now warns that it is deprecated.
+
+- Soft-deprecated `ssd_gof(pvalue = TRUE)` for `ssd_gof(svalue = TRUE)` (poissonconsulting/ssdtools#228).
 
 - `ssd_hc(percent)` and `ssd_plot(size)` now warn that they are deprecated.
 

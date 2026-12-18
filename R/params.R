@@ -113,7 +113,7 @@
 #' @param percent A numeric vector of percent values to estimate hazard concentrations for. Deprecated for `proportion = 0.05`. `r lifecycle::badge("deprecated")`
 #' @param pmix Proportion mixture parameter.
 #' @param proportion A numeric vector of proportion values to estimate hazard concentrations for.
-#' @param pvalue A flag specifying whether to return p-values or the statistics (default) for the various tests.
+#' @param pvalue A flag specifying whether to return p-values or the statistics (default) for the various tests. Deprecated for `svalue = TRUE`. `r lifecycle::badge("deprecated")`
 #' @param pred A data frame of the predictions.
 #' @param q	vector of quantiles.
 #' @param range_shape1 A numeric vector of length two of the lower and upper bounds for the shape1 parameter for the burrIII3 distribution.

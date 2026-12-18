@@ -7,14 +7,19 @@
 \usage{
 ssd_gof(x, ...)
 
-\method{ssd_gof}{fitdists}(x, ..., pvalue = FALSE, wt = FALSE, round = TRUE)
+\method{ssd_gof}{fitdists}(x, ..., pvalue = FALSE, svalue = FALSE, wt = FALSE, round = TRUE)
 }
 \arguments{
 \item{x}{The object.}
 
 \item{...}{Unused.}
 
-\item{pvalue}{A flag specifying whether to return p-values or the statistics (default) for the various tests.}
+\item{pvalue}{A flag specifying whether to return p-values or the statistics (default) for the various tests. Deprecated for \code{svalue = TRUE}. \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
+
+\item{svalue}{A flag specifying whether to return s-values
+(the negative log to base 2 of the p-values) or the statistics (default)
+for the various tests.
+An s-value is the bits of information against the fitted distribution.}
 
 \item{wt}{A flag specifying whether to return the Akaike weight as "wt" instead of "weight".}
 
@@ -55,6 +60,7 @@ By default the values are rounded for reporting:
 the log-likelihood, information criteria, and \code{delta} to 1 decimal place,
 \code{wt} to 3 decimal places,
 the test statistics to 3 significant figures,
+their s-values to 1 decimal place,
 and their p-values to 2 significant figures.
 Calculations should be performed on the unrounded values
 (\code{round = FALSE}).
@@ -67,7 +73,7 @@ Calculations should be performed on the unrounded values
 \examples{
 fits <- ssd_fit_dists(ssddata::ccme_boron)
 ssd_gof(fits, wt = TRUE)
-ssd_gof(fits, pvalue = TRUE, wt = TRUE)
+ssd_gof(fits, svalue = TRUE, wt = TRUE)
 }
 \seealso{
 \code{\link[=glance.fitdists]{glance.fitdists()}}
