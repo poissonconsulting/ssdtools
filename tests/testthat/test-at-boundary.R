@@ -107,3 +107,23 @@ test_that("test at_boundary fits2.3", {
   expect_identical(ssd_at_boundary(fits$lnorm), NA)
   expect_identical(ssd_at_boundary(fits$lnorm_lnorm), NA)
 })
+
+test_that("pars_at_bounds tolerates floating-point error", {
+  lower <- c(a = log(0.05), b = -Inf, c = 0.1)
+  upper <- c(a = log(20), b = Inf, c = 0.9)
+
+  expect_true(pars_at_bounds(c(a = log(0.05), b = 0, c = 0.5), lower, upper))
+  expect_true(pars_at_bounds(c(a = 0, b = 0, c = 0.9), lower, upper))
+  expect_true(
+    pars_at_bounds(c(a = log(exp(log(0.05))), b = 0, c = 0.5), lower, upper)
+  )
+  expect_true(
+    pars_at_bounds(c(a = log(20) * (1 - 1e-15), b = 0, c = 0.5), lower, upper)
+  )
+  expect_true(pars_at_bounds(c(a = 0, b = 0, c = 0.1 + 1e-17), lower, upper))
+
+  expect_false(pars_at_bounds(c(a = 0, b = 0, c = 0.5), lower, upper))
+  expect_false(pars_at_bounds(c(a = 0, b = 0, c = 0.9 - 1e-5), lower, upper))
+  expect_false(pars_at_bounds(c(a = 0, b = 1e300, c = 0.5), lower, upper))
+  expect_false(pars_at_bounds(c(a = 0, b = -Inf, c = 0.5), lower, upper))
+})

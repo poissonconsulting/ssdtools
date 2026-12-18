@@ -237,7 +237,17 @@ is_at_boundary <- function(
   lower <- as.numeric(bounds$lower[names(pars)])
   upper <- as.numeric(bounds$upper[names(pars)])
 
-  any(pars == lower | pars == upper)
+  pars_at_bounds(unlist(pars), lower, upper)
+}
+
+# A parameter clamped to a bound by the optimizer can differ from it by
+# floating-point error.
+pars_at_bounds <- function(pars, lower, upper) {
+  tol <- sqrt(.Machine$double.eps)
+  at_bound <- function(bound) {
+    is.finite(bound) & abs(pars - bound) <= tol * pmax(1, abs(bound))
+  }
+  any(at_bound(lower) | at_bound(upper))
 }
 
 # the likelihood is unbounded as a log-scale scale parameter tends to zero
