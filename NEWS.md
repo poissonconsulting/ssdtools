@@ -58,6 +58,8 @@
 
 ## Documentation
 
+- Added a README section on how the BCANZ functions differ from `ssd_fit_dists()`, `ssd_hc()`, and `ssd_hp()` (poissonconsulting/ssdtools#138).
+
 - Added a FAQ on generating the bootstrap samples in parallel (poissonconsulting/ssdtools#95).
 
 - Added a FAQ on rescaling the concentrations (poissonconsulting/ssdtools#144).
