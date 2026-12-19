@@ -58,6 +58,8 @@
 
 ## Documentation
 
+- Added a FAQ on generating the bootstrap samples in parallel (poissonconsulting/ssdtools#95).
+
 - Added a FAQ on rescaling the concentrations (poissonconsulting/ssdtools#144).
 
 - Added a FAQ on subsetting fitted distributions with the `[` operator (poissonconsulting/ssdtools#148).

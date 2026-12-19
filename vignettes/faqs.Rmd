@@ -83,6 +83,26 @@ estimates(rescaled$lnorm)
 
 In shinyssdtools the Rescale checkbox corresponds to `rescale = TRUE`.
 
+### How can I generate the bootstrap samples in parallel?
+
+The bootstrap samples used to estimate confidence intervals are generated in parallel when a parallel plan has been set with `future::plan()`.
+
+```{r, eval = FALSE}
+library(ssdtools)
+
+future::plan(future::multisession, workers = 2)
+
+dists <- ssd_fit_dists(ssddata::ccme_boron)
+
+set.seed(99)
+ssd_hc(dists, ci = TRUE)
+
+future::plan(future::sequential)
+```
+
+The estimates and confidence limits for a given seed are the same whether or not the samples are generated in parallel.
+Starting the workers takes time, so running in parallel is only faster when there are many bootstrap samples.
+
 <div id="refs"></div>
 
 ```{r, results = "asis", echo = FALSE}
