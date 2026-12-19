@@ -135,6 +135,24 @@ ssd_plot(
 
 <img src="man/figures/README-unnamed-chunk-8-1.png" alt="A plot of the data and model-averaged prediction with confidence intervals" width="100%" />
 
+### BCANZ Functions
+
+The functions `ssd_fit_bcanz()`, `ssd_hc_bcanz()`, and `ssd_hp_bcanz()`
+apply the settings adopted by British Columbia, Canada, Australia, and
+New Zealand for official guidelines.
+
+`ssd_fit_bcanz()` gives the same fits as `ssd_fit_dists()` with its
+default arguments.
+
+`ssd_hc_bcanz()` and `ssd_hp_bcanz()` give the same estimates as
+`ssd_hc()` and `ssd_hp()` with their default arguments, except that they
+
+- use 10,000 instead of 1,000 bootstrap samples to estimate the
+  confidence intervals;
+- round the estimates when confidence intervals are estimated; and
+- in the case of `ssd_hc_bcanz()`, estimate the hazard concentrations
+  for 1%, 5%, 10%, and 20% of species instead of 5% only.
+
 ## Information
 
 Get started with ssdtools at
