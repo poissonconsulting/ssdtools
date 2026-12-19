@@ -213,22 +213,3 @@ test_that("ssd_hc_bcanz and ssd_hp_bcanz work with a single bootstrap sample", {
   expect_identical(hp$se, NA_real_)
   expect_identical(hp$lcl, hp$ucl)
 })
-
-test_that("nboot can be 0 when confidence intervals are not estimated", {
-  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
-
-  expect_identical(ssd_hc_bcanz(fits, nboot = 0), ssd_hc_bcanz(fits))
-  expect_identical(ssd_hc(fits, nboot = 0), ssd_hc(fits))
-  expect_identical(
-    ssd_hp(fits, nboot = 0, proportion = TRUE),
-    ssd_hp(fits, proportion = TRUE)
-  )
-  expect_error(
-    ssd_hc_bcanz(fits, ci = TRUE, nboot = 0),
-    "`nboot` must be greater than 0, not 0\\."
-  )
-  expect_error(
-    ssd_hc(fits, ci = TRUE, nboot = 0),
-    "`nboot` must be greater than 0, not 0\\."
-  )
-})

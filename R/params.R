@@ -104,7 +104,7 @@
 #' @param na.rm A flag specifying whether to silently remove missing values or
 #' remove them with a warning.
 #' @param n positive number of observations.
-#' @param nboot A count of the number of bootstrap samples to use to estimate the confidence limits. A value of 10,000 is recommended for official guidelines. It can be 0 when `ci = FALSE`.
+#' @param nboot A count of the number of bootstrap samples to use to estimate the confidence limits. A value of 10,000 is recommended for official guidelines.
 #' @param nrow A positive whole number of the minimum number of non-missing rows.
 #' @param nsim A positive whole number of the number of simulations to generate.
 #' @param object The object.
