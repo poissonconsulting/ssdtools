@@ -185,6 +185,7 @@ test_that("ssd_hc_bcanz and ssd_hp_bcanz estimates are identical to ssd_hc and s
     ssd_hp_bcanz(fits, proportion = TRUE),
     ssd_hp(fits, proportion = TRUE)
   )
+})
 
 test_that("ssd_hc_bcanz and ssd_hp_bcanz work with a single bootstrap sample", {
   fits <- ssd_fit_bcanz(ssddata::ccme_boron)
