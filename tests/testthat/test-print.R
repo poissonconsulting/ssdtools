@@ -68,3 +68,29 @@ test_that("print fitdists with multiple distributions", {
   fits <- ssd_fit_dists(ssddata::ccme_boron)
   expect_snapshot_output(print(fits))
 })
+
+test_that("print fitdists describes the censoring", {
+  left <- ssddata::ccme_boron
+  left$Right <- left$Conc
+  left$Conc[left$Right < 2] <- 0
+  left$Right[left$Right < 2] <- 2
+
+  right <- ssddata::ccme_boron
+  right$Right <- right$Conc
+  right$Conc[right$Right > 30] <- 30
+  right$Right[right$Right > 30] <- Inf
+
+  both <- left
+  both$Conc[both$Right > 30] <- 30
+  both$Right[both$Right > 30] <- Inf
+
+  fit <- function(data) {
+    ssd_fit_dists(data, left = "Conc", right = "Right", dists = "lnorm")
+  }
+  expect_output(print(fit(left)), "28 rows of left \\(2\\) censored data\\.")
+  expect_output(print(fit(right)), "28 rows of right \\(30\\) censored data\\.")
+  expect_output(
+    print(fit(both)),
+    "28 rows of left \\(2\\) and right \\(30\\) censored data\\."
+  )
+})

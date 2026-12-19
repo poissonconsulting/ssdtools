@@ -1251,3 +1251,16 @@ test_that("hc duplicate proportion values return one row per input value in orde
   expect_identical(hc_dup$proportion, c(0.05, 0.1, 0.2, 0.05))
   expect_equal(hc_dup$est, c(hc$est, hc$est[1]))
 })
+
+test_that("warn_min_pboot warns when limits are missing due to failed bootstraps", {
+  x <- data.frame(pboot = c(1, 0.5), se = c(0.1, NA), nboot = c(10L, 10L))
+  expect_warning(
+    expect_identical(warn_min_pboot(x, 0.8), x),
+    "^One or more pboot values less than 0\\.8 \\(decrease min_pboot with caution\\)\\.$"
+  )
+  x$se[2] <- 0.2
+  expect_no_warning(warn_min_pboot(x, 0.8))
+  x$se[2] <- NA
+  x$nboot[2] <- 1L
+  expect_no_warning(warn_min_pboot(x, 0.8))
+})
