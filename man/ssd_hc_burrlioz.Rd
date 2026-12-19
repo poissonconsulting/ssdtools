@@ -27,7 +27,7 @@ ssd_hc_burrlioz(
 
 \item{level}{A number between 0 and 1 of the confidence level of the interval.}
 
-\item{nboot}{A count of the number of bootstrap samples to use to estimate the confidence limits. A value of 10,000 is recommended for official guidelines.}
+\item{nboot}{A count of the number of bootstrap samples to use to estimate the confidence limits. A value of 10,000 is recommended for official guidelines. It can be 0 when \code{ci = FALSE}.}
 
 \item{min_pboot}{A number between 0 and 1 of the minimum
 proportion of bootstrap samples that must successfully fit (return a likelihood)

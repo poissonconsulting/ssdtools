@@ -157,3 +157,49 @@ test_that("msg_tied_hc names each pair of adjacent tied proportions", {
   expect_no_message(msg_tied_hc(hc[1, ]))
   expect_no_message(msg_tied_hc(hc[0, ]))
 })
+
+test_that("ssd_hc_bcanz and ssd_hp_bcanz work with a single bootstrap sample", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  hc <- ssd_hc_bcanz(fits, nboot = 1)
+  expect_identical(hc, ssd_hc_bcanz(fits))
+
+  withr::local_seed(99)
+  hc <- ssd_hc_bcanz(fits, ci = TRUE, nboot = 1, round = FALSE)
+  expect_equal(hc$nboot, rep(1, 4))
+  expect_identical(hc$est, ssd_hc_bcanz(fits)$est)
+  expect_identical(hc$se, rep(NA_real_, 4))
+  expect_identical(hc$lcl, hc$ucl)
+  expect_true(all(hc$lcl > 0))
+
+  withr::local_seed(99)
+  hp <- ssd_hp_bcanz(
+    fits,
+    ci = TRUE,
+    nboot = 1,
+    proportion = TRUE,
+    round = FALSE
+  )
+  expect_equal(hp$nboot, 1)
+  expect_identical(hp$se, NA_real_)
+  expect_identical(hp$lcl, hp$ucl)
+})
+
+test_that("nboot can be 0 when confidence intervals are not estimated", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  expect_identical(ssd_hc_bcanz(fits, nboot = 0), ssd_hc_bcanz(fits))
+  expect_identical(ssd_hc(fits, nboot = 0), ssd_hc(fits))
+  expect_identical(
+    ssd_hp(fits, nboot = 0, proportion = TRUE),
+    ssd_hp(fits, proportion = TRUE)
+  )
+  expect_error(
+    ssd_hc_bcanz(fits, ci = TRUE, nboot = 0),
+    "`nboot` must be greater than 0, not 0\\."
+  )
+  expect_error(
+    ssd_hc(fits, ci = TRUE, nboot = 0),
+    "`nboot` must be greater than 0, not 0\\."
+  )
+})

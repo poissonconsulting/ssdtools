@@ -253,7 +253,11 @@ hcp <- function(
   chk_number(level)
   chk_range(level)
   chk_whole_number(nboot)
-  chk_gt(nboot)
+  if (ci) {
+    chk_gt(nboot)
+  } else {
+    chk_gte(nboot)
+  }
   chk_lt(nboot, 1e+09)
   chk_flag(average)
 

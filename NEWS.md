@@ -52,6 +52,8 @@
 
 ## Modifications
 
+- `ssd_hc()`, `ssd_hp()`, and their BCANZ equivalents now accept `nboot = 0` when `ci = FALSE` (#445).
+
 - `ssd_fit_dists()` and `ssd_fit_bcanz()` now warn when at least three and at least 25% of the uncensored values are tied at the minimum or maximum, as occurs when censored values are entered as exact values (#371).
 
 - The `ssd_p*()` and `ssd_q*()` functions are faster when the parameters are scalars, particularly `ssd_pmulti()` and `ssd_qmulti()` (poissonconsulting/ssdtools#197).
