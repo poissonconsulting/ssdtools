@@ -151,3 +151,39 @@ test_that("predict matches ssd_hc with and without average", {
   expect_identical(pred_ave[pred_ave$proportion == 0.05, ]$est, ave5$est)
   expect_identical(pred_multi[pred_ave$proportion == 0.05, ]$est, multi5$est)
 })
+
+test_that("predict passes round through to ssd_hc", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron, dists = c("lnorm", "gamma"))
+  proportion <- c(0.05, 0.5)
+
+  withr::local_seed(10)
+  pred <- predict(fits, proportion = proportion, ci = TRUE, nboot = 10)
+  withr::local_seed(10)
+  rounded <- predict(
+    fits,
+    proportion = proportion,
+    ci = TRUE,
+    nboot = 10,
+    round = TRUE
+  )
+  withr::local_seed(10)
+  hc <- ssd_hc(
+    fits,
+    proportion = proportion,
+    ci = TRUE,
+    nboot = 10,
+    round = TRUE
+  )
+
+  expect_identical(rounded, hc)
+  expect_identical(rounded$est, ssd_round(pred$est, pred$se))
+  expect_false(identical(rounded$est, pred$est))
+  expect_error(
+    predict(fits, round = TRUE),
+    "`round` must be FALSE when `ci` is FALSE"
+  )
+  expect_identical(
+    names(formals(predict.fitdists))[-(1:2)],
+    setdiff(names(formals(ssd_hc.fitdists))[-(1:2)], "multi_est")
+  )
+})
