@@ -4,37 +4,35 @@
 
 ## Breaking Changes
 
-- `ssd_hc_bcanz(ci = TRUE)` and `ssd_hp_bcanz(ci = TRUE)` now return rounded values as their new `round` argument defaults to `ci` (#408, poissonconsulting/ssdtools#213).
-  Use `round = FALSE` to get the unrounded values.
-
 - `ssd_ecd(ties.method)` is now defunct.
 
 - `ssd_gof()` now rounds all its values by default, with `delta` to 1 rather than 3 decimal places, as its new `round` argument defaults to `TRUE` (poissonconsulting/ssdtools#223).
   Use `round = FALSE` to get the unrounded values, which now include `delta` and `wt`.
 
+- `ssd_hc_bcanz(ci = TRUE)` and `ssd_hp_bcanz(ci = TRUE)` now return rounded values as their new `round` argument defaults to `ci` (#408, poissonconsulting/ssdtools#213).
+  Use `round = FALSE` to get the unrounded values.
+
 - `ssd_wqg_bc()` and `ssd_wqg_burrlioz()` are now defunct.
 
 ## Additions
+
+- Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitdists()` so that it has all the arguments of `ssd_hc()` (#452).
 
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
 
 - Added a `svalue = FALSE` argument to `ssd_gof()` to return the s-values of the Anderson-Darling, Kolmogorov-Smirnov, and Cramer-von Mises tests (poissonconsulting/ssdtools#228).
 
+- Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).
+
 - `ssd_hc_bcanz()` now gives a message when rounding makes the estimates for two adjacent proportions equal (poissonconsulting/ssdtools#219).
 
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
 
-- Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).
-
-- Added `samples = FALSE` and `save_to = NULL` arguments to `predict.fitdists()` (#452).
-
-- Added a `round = FALSE` argument to `predict.fitdists()` (#452).
-
 ## Deprecations
 
-- Soft-deprecated `ssd_ecd()` and `ssd_ecd_data()` for `ssd_ecdf()` and `ssd_ecdf_data()` (poissonconsulting/ssdtools#153).
-
 - `comma_signif()` now warns that it is deprecated.
+
+- Soft-deprecated `ssd_ecd()` and `ssd_ecd_data()` for `ssd_ecdf()` and `ssd_ecdf_data()` (poissonconsulting/ssdtools#153).
 
 - Soft-deprecated `ssd_gof(pvalue = TRUE)` for `ssd_gof(svalue = TRUE)` (poissonconsulting/ssdtools#228).
 
