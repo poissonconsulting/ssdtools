@@ -58,6 +58,8 @@
 
 ## Documentation
 
+- Added a README section on how the BCANZ functions differ from `ssd_fit_dists()`, `ssd_hc()`, and `ssd_hp()` (poissonconsulting/ssdtools#138).
+
 - Added a FAQ on rescaling the concentrations (poissonconsulting/ssdtools#144).
 
 - Added a FAQ on subsetting fitted distributions with the `[` operator (poissonconsulting/ssdtools#148).

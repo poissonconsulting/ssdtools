@@ -157,3 +157,32 @@ test_that("msg_tied_hc names each pair of adjacent tied proportions", {
   expect_no_message(msg_tied_hc(hc[1, ]))
   expect_no_message(msg_tied_hc(hc[0, ]))
 })
+
+test_that("ssd_fit_bcanz fits are identical to default ssd_fit_dists fits", {
+  expect_identical(ssd_dists_bcanz(), eval(formals(ssd_fit_dists)$dists))
+
+  expect_identical_fits <- function(bcanz, default) {
+    expect_identical(estimates(bcanz), estimates(default))
+    expect_identical(glance(bcanz, wt = TRUE), glance(default, wt = TRUE))
+  }
+  for (data in list(ssddata::ccme_boron, ssddata::ccme_cadmium)) {
+    expect_identical_fits(ssd_fit_bcanz(data), ssd_fit_dists(data))
+    expect_identical_fits(
+      ssd_fit_bcanz(data, rescale = TRUE),
+      ssd_fit_dists(data, rescale = TRUE)
+    )
+  }
+})
+
+test_that("ssd_hc_bcanz and ssd_hp_bcanz estimates are identical to ssd_hc and ssd_hp", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  expect_identical(
+    ssd_hc_bcanz(fits),
+    ssd_hc(fits, proportion = c(0.01, 0.05, 0.1, 0.2))
+  )
+  expect_identical(
+    ssd_hp_bcanz(fits, proportion = TRUE),
+    ssd_hp(fits, proportion = TRUE)
+  )
+})
