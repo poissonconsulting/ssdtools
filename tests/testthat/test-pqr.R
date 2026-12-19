@@ -36,3 +36,16 @@ test_that("parameter vectors still recycle elementwise", {
     c(ssd_qlnorm(0.25, 0, 1), NA_real_)
   )
 })
+
+test_that("scalar distribution and quantile helpers check lengths and NaN", {
+  expect_error(
+    .pd(1, meanlog = c(0, 1), sdlog = 1, fun = plnorm_ssd),
+    "`q` and the distribution parameters must each be length 1\\."
+  )
+  expect_error(
+    .qd(0.1, meanlog = c(0, 1), sdlog = 1, fun = qlnorm_ssd),
+    "`p` and the distribution parameters must each be length 1\\."
+  )
+  expect_identical(.pd(NaN, meanlog = 0, sdlog = 1, fun = plnorm_ssd), NaN)
+  expect_identical(.qd(NaN, meanlog = 0, sdlog = 1, fun = qlnorm_ssd), NaN)
+})

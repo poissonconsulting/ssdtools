@@ -533,3 +533,46 @@ test_that("ssd_fit_dists does not warn on lightly tied extremes", {
     dists = "lnorm"
   ))
 })
+
+test_that("ssd_fit_dists warns of distributions that fail to converge", {
+  expect_error(
+    expect_warning(
+      expect_warning(
+        ssd_fit_dists(
+          ssddata::ccme_boron,
+          dists = c("lnorm", "gamma"),
+          control = list(maxit = 1)
+        ),
+        "^Distribution 'lnorm' failed to converge \\(try rescaling data\\): Iteration limit maxit reach"
+      ),
+      "^Distribution 'gamma' failed to converge"
+    ),
+    "^All distributions failed to fit\\.$"
+  )
+  expect_error(
+    expect_no_warning(
+      ssd_fit_dists(
+        ssddata::ccme_boron,
+        dists = "lnorm",
+        control = list(maxit = 1),
+        silent = TRUE
+      )
+    ),
+    "^All distributions failed to fit\\.$"
+  )
+})
+
+test_that("ssd_fit_dists traces the optimization when control$trace is set", {
+  expect_output(
+    fits <- ssd_fit_dists(
+      ssddata::ccme_boron,
+      dists = "lnorm",
+      control = list(trace = 1)
+    ),
+    "converged"
+  )
+  expect_silent(
+    untraced <- ssd_fit_dists(ssddata::ccme_boron, dists = "lnorm")
+  )
+  expect_equal(estimates(fits), estimates(untraced))
+})
