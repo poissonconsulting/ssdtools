@@ -47,7 +47,8 @@ predict.fitdists <- function(
   delta = 9.21,
   samples = FALSE,
   save_to = NULL,
-  control = NULL
+  control = NULL,
+  round = FALSE
 ) {
   chk_unused(...)
 
@@ -67,7 +68,8 @@ predict.fitdists <- function(
     ci_method = ci_method,
     samples = samples,
     save_to = save_to,
-    control = control
+    control = control,
+    round = round
   )
 }
 

@@ -28,6 +28,8 @@
 
 - Added `samples = FALSE` and `save_to = NULL` arguments to `predict.fitdists()` (#452).
 
+- Added a `round = FALSE` argument to `predict.fitdists()` (#452).
+
 ## Deprecations
 
 - Soft-deprecated `ssd_ecd()` and `ssd_ecd_data()` for `ssd_ecdf()` and `ssd_ecdf_data()` (poissonconsulting/ssdtools#153).
