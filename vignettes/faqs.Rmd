@@ -103,6 +103,40 @@ future::plan(future::sequential)
 The estimates and confidence limits for a given seed are the same whether or not the samples are generated in parallel.
 Starting the workers takes time, so running in parallel is only faster when there are many bootstrap samples.
 
+### How are the estimates and confidence limits rounded?
+
+By default `ssd_hc()`, `ssd_hp()`, and `predict()` return unrounded values.
+With `round = TRUE` they round the values for reporting following the Australian and New Zealand Guidelines for Fresh and Marine Water Quality:
+
+- the standard error (`se`) is rounded to one significant figure;
+- the estimate (`est`) is rounded to the decimal place of the rounded standard error, or to one significant figure where the rounded standard error is greater than the estimate; and
+- the lower (`lcl`) and upper (`ucl`) confidence limits are rounded to the same decimal place as the estimate, but to at least one significant figure.
+
+A value that is exactly halfway between two rounded values is rounded to the one ending in an even digit.
+
+```{r}
+library(ssdtools)
+
+dists <- ssd_fit_dists(ssddata::ccme_boron)
+
+set.seed(99)
+ssd_hc(dists, ci = TRUE, nboot = 100)[c("est", "se", "lcl", "ucl")]
+
+set.seed(99)
+ssd_hc(dists, ci = TRUE, nboot = 100, round = TRUE)[c("est", "se", "lcl", "ucl")]
+```
+
+As the rounding is based on the standard error, `round = TRUE` requires `ci = TRUE`.
+`ssd_hc_bcanz()` and `ssd_hp_bcanz()` round by default when `ci = TRUE`.
+
+To apply the same rule to other values use `ssd_round()`.
+
+```{r}
+ssd_round(5.6738, se = 0.4536)
+```
+
+Calculations should be performed on the unrounded values.
+
 <div id="refs"></div>
 
 ```{r, results = "asis", echo = FALSE}
