@@ -16,7 +16,9 @@ of length 1 or the same length as \code{x}.}
 A numeric vector of the rounded values.
 }
 \description{
-Rounds values for reporting using the rule in the Australian and New Zealand
+Rounds values for reporting using the rule in section 3.7.2 of the
+Australian and New Zealand method for deriving water quality guideline
+values for toxicants (Warne et al. 2025) and the Australian and New Zealand
 Guidelines for Fresh and Marine Water Quality (ANZG) page
 "Toxicant default guideline values for water quality in aquatic ecosystems"
 (section "Significant figures and rounding"):
@@ -43,6 +45,9 @@ The returned values are numeric and so do not retain trailing zeros.
 ssd_round(5.6738, se = 0.4536)
 ssd_round(1713, se = 1200)
 ssd_round(c(7.45, 7.55), se = 0.1)
+}
+\references{
+Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.
 }
 \seealso{
 \code{\link[=ssd_hc]{ssd_hc()}}
