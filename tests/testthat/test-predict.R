@@ -187,3 +187,46 @@ test_that("predict passes round through to ssd_hc", {
     setdiff(names(formals(ssd_hc.fitdists))[-(1:2)], "multi_est")
   )
 })
+
+test_that("predict.fitburrlioz passes samples, save_to and round through to ssd_hc", {
+  fits <- ssd_fit_burrlioz(ssddata::ccme_boron)
+  proportion <- c(0.05, 0.2)
+  dir <- withr::local_tempdir()
+
+  withr::local_seed(10)
+  pred <- predict(fits, proportion = proportion, ci = TRUE, nboot = 10)
+  withr::local_seed(10)
+  rounded <- predict(
+    fits,
+    proportion = proportion,
+    ci = TRUE,
+    nboot = 10,
+    samples = TRUE,
+    save_to = dir,
+    round = TRUE
+  )
+  withr::local_seed(10)
+  hc <- ssd_hc(
+    fits,
+    proportion = proportion,
+    ci = TRUE,
+    nboot = 10,
+    parametric = TRUE,
+    samples = TRUE,
+    round = TRUE
+  )
+
+  expect_identical(rounded, hc)
+  expect_true(all(lengths(rounded$samples) > 0))
+  expect_gt(length(list.files(dir)), 0)
+  expect_identical(rounded$est, ssd_round(pred$est, pred$se))
+  expect_false(identical(rounded$est, pred$est))
+  expect_error(
+    predict(fits, round = TRUE),
+    "`round` must be FALSE when `ci` is FALSE"
+  )
+  expect_identical(
+    names(formals(predict.fitburrlioz))[-(1:2)],
+    names(formals(ssd_hc.fitburrlioz))[-(1:2)]
+  )
+})
