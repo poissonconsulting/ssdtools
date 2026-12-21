@@ -37,7 +37,8 @@
 #' Values whose SE is missing, zero, or not finite are not rounded and a
 #' warning is given.
 #' Calculations should be performed on the unrounded values.
-#' The returned values are numeric and so do not retain trailing zeros.
+#' The returned values are numeric and so do not retain trailing zeros;
+#' use [ssd_format()] to get them as strings that do.
 #'
 #' @param x A numeric vector of values to round.
 #' @param se A non-negative numeric vector of the standard errors of `x`
@@ -47,7 +48,7 @@
 #'
 #' Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.
 #'
-#' @seealso [ssd_hc()]
+#' @seealso [ssd_format()] and [ssd_hc()]
 #' @export
 #' @examples
 #' ssd_round(5.6738, se = 0.4536)
@@ -68,6 +69,39 @@ ssd_round <- function(x, se) {
   digits <- round_digits(x, se)
   warn_unrounded(x, digits)
   round_half_even(x, digits)
+}
+
+#' Format Rounded Hazard Concentrations
+#'
+#' Rounds values in the same way as [ssd_round()] and returns them as strings
+#' that retain their significant trailing zeros, so that for example a value
+#' of 0.302 with a standard error (SE) of 0.05 is returned as `"0.30"`.
+#'
+#' The strings are for reporting, in a table for example.
+#' The confidence limits and the SE of a value can be formatted using the SE of
+#' the value.
+#' Values whose SE is missing, zero, or not finite are not rounded and a
+#' warning is given.
+#' Calculations should be performed on the unrounded values.
+#'
+#' @inheritParams ssd_round
+#' @return A character vector of the rounded values.
+#' @seealso [ssd_round()] and [ssd_hc()]
+#' @export
+#' @examples
+#' ssd_format(0.302, se = 0.05)
+#' ssd_format(5.6738, se = 0.4536)
+#' ssd_format(1713, se = 1200)
+#'
+#' # the estimate, confidence limits, and standard error
+#' ssd_format(c(1.2568, 0.5298, 3.9488, 0.8257), se = 0.8257)
+ssd_format <- function(x, se) {
+  rounded <- ssd_round(x, se)
+  digits <- round_digits(x, rep_len(se, length(x)))
+  formatted <- as.character(rounded)
+  ok <- !is.na(digits)
+  formatted[ok] <- sprintf("%.*f", pmax(digits[ok], 0), rounded[ok])
+  formatted
 }
 
 chk_round <- function(round, ci) {

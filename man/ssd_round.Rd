@@ -39,7 +39,8 @@ so that, for example, 0.15 rounds to 0.2 and 0.25 rounds to 0.2.
 Values whose SE is missing, zero, or not finite are not rounded and a
 warning is given.
 Calculations should be performed on the unrounded values.
-The returned values are numeric and so do not retain trailing zeros.
+The returned values are numeric and so do not retain trailing zeros;
+use \code{\link[=ssd_format]{ssd_format()}} to get them as strings that do.
 }
 \examples{
 ssd_round(5.6738, se = 0.4536)
@@ -50,5 +51,5 @@ ssd_round(c(7.45, 7.55), se = 0.1)
 Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.
 }
 \seealso{
-\code{\link[=ssd_hc]{ssd_hc()}}
+\code{\link[=ssd_format]{ssd_format()}} and \code{\link[=ssd_hc]{ssd_hc()}}
 }
