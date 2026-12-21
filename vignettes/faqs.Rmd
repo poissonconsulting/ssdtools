@@ -106,13 +106,19 @@ Starting the workers takes time, so running in parallel is only faster when ther
 ### How are the estimates and confidence limits rounded?
 
 By default `ssd_hc()`, `ssd_hp()`, and `predict()` return unrounded values.
-With `round = TRUE` they round the values for reporting following the Australian and New Zealand Guidelines for Fresh and Marine Water Quality:
+With `round = TRUE` they round the values for reporting.
 
-- the standard error (`se`) is rounded to one significant figure;
-- the estimate (`est`) is rounded to the decimal place of the rounded standard error, or to one significant figure where the rounded standard error is greater than the estimate; and
-- the lower (`lcl`) and upper (`ucl`) confidence limits are rounded to the same decimal place as the estimate, but to at least one significant figure.
+The rule for the estimate comes from the "Significant figures and rounding" section of the "Toxicant default guideline values for water quality in aquatic ecosystems" page of the Australian and New Zealand Guidelines for Fresh and Marine Water Quality (ANZG):
 
-A value that is exactly halfway between two rounded values is rounded to the one ending in an even digit.
+- the estimate (`est`) is rounded to the decimal place of the first significant figure of its standard error, or to one significant figure where the standard error is greater than the estimate; and
+- a value that is exactly halfway between two rounded values is rounded to the one ending in an even digit, as set out in Australian Standard AS 2706-2003.
+
+The guidelines give the rule for guideline values, which are hazard concentrations.
+ssdtools extends it to the other values it returns:
+
+- the standard error (`se`) is rounded to one significant figure, and it is this rounded standard error that sets the decimal place of the estimate;
+- the lower (`lcl`) and upper (`ucl`) confidence limits are rounded to the same decimal place as the estimate, but to at least one significant figure; and
+- hazard proportions are rounded in the same way as hazard concentrations, except that the significant figures of a proportion are counted from the nearer of 0 and 1, so that a proportion close to 1 is not rounded to 1.
 
 ```{r}
 library(ssdtools)
@@ -126,7 +132,7 @@ set.seed(99)
 as.data.frame(ssd_hc(dists, ci = TRUE, nboot = 100, round = TRUE)[c("est", "se", "lcl", "ucl")])
 ```
 
-Hazard proportions are rounded in the same way, except that the significant figures of a proportion are counted from the nearer of 0 and 1, so that a proportion close to 1 is not rounded to 1.
+For hazard proportions, the upper confidence limit at a concentration of 100 shows the effect of counting from the nearer bound.
 
 ```{r}
 set.seed(99)
