@@ -42,6 +42,8 @@
 
 ## Bug Fixes
 
+- `geom_hcintersect()` now draws the horizontal line from the y-axis instead of from just above zero (#461).
+
 - Scoped all internal function lookups by name to the ssdtools namespace so that functions of the same name in attached packages or the global environment are no longer called (poissonconsulting/ssdtools#187).
 
 - `ssd_fit_dists()` and `ssd_fit_bcanz()` now drop, with a warning, fits whose scale parameters collapse onto tied values, which previously could receive all the AICc weight (poissonconsulting/ssdtools#206).

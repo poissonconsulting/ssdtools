@@ -139,3 +139,11 @@ test_that("plot geom_xribbon", {
     )
   expect_snapshot_plot(gp, "geom_xribbon")
 })
+
+test_that("plot geom_hcintersect reaches the y-axis when x is negative", {
+  data <- data.frame(Conc = c(-5, -2, 1, 4))
+  gp <- ggplot2::ggplot(data, ggplot2::aes(x = Conc)) +
+    geom_ssdpoint() +
+    geom_hcintersect(xintercept = 1, yintercept = 0.5)
+  expect_snapshot_plot(gp, "geom_hcintersect_negative")
+})
