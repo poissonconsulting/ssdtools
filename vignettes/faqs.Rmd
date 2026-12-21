@@ -120,20 +120,20 @@ library(ssdtools)
 dists <- ssd_fit_dists(ssddata::ccme_boron)
 
 set.seed(99)
-ssd_hc(dists, ci = TRUE, nboot = 100)[c("est", "se", "lcl", "ucl")]
+as.data.frame(ssd_hc(dists, ci = TRUE, nboot = 100)[c("est", "se", "lcl", "ucl")])
 
 set.seed(99)
-ssd_hc(dists, ci = TRUE, nboot = 100, round = TRUE)[c("est", "se", "lcl", "ucl")]
+as.data.frame(ssd_hc(dists, ci = TRUE, nboot = 100, round = TRUE)[c("est", "se", "lcl", "ucl")])
 ```
 
 Hazard proportions are rounded in the same way, except that the significant figures of a proportion are counted from the nearer of 0 and 1, so that a proportion close to 1 is not rounded to 1.
 
 ```{r}
 set.seed(99)
-ssd_hp(dists, conc = c(1, 100), ci = TRUE, nboot = 100, proportion = TRUE)[c("conc", "est", "se", "lcl", "ucl")]
+as.data.frame(ssd_hp(dists, conc = c(1, 100), ci = TRUE, nboot = 100, proportion = TRUE)[c("conc", "est", "se", "lcl", "ucl")])
 
 set.seed(99)
-ssd_hp(dists, conc = c(1, 100), ci = TRUE, nboot = 100, proportion = TRUE, round = TRUE)[c("conc", "est", "se", "lcl", "ucl")]
+as.data.frame(ssd_hp(dists, conc = c(1, 100), ci = TRUE, nboot = 100, proportion = TRUE, round = TRUE)[c("conc", "est", "se", "lcl", "ucl")])
 ```
 
 As the rounding is based on the standard error, `round = TRUE` requires `ci = TRUE`.
