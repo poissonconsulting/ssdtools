@@ -95,7 +95,10 @@ predict.fitburrlioz <- function(
   level = 0.95,
   nboot = 1000,
   min_pboot = 0.8,
-  parametric = TRUE
+  parametric = TRUE,
+  samples = FALSE,
+  save_to = NULL,
+  round = FALSE
 ) {
   chk_unused(...)
 
@@ -108,6 +111,9 @@ predict.fitburrlioz <- function(
     level = level,
     nboot = nboot,
     min_pboot = min_pboot,
-    parametric = parametric
+    parametric = parametric,
+    samples = samples,
+    save_to = save_to,
+    round = round
   )
 }
