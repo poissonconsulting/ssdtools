@@ -66,7 +66,7 @@
 
 - Added a FAQ on rescaling the concentrations (poissonconsulting/ssdtools#144).
 
-- Added a FAQ on how the estimates and confidence limits are rounded.
+- Added a FAQ on how the hazard concentration and hazard proportion estimates and confidence limits are rounded.
 
 - Added a FAQ on subsetting fitted distributions with the `[` operator (poissonconsulting/ssdtools#148).
 
