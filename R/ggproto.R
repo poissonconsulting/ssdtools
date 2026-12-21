@@ -79,7 +79,7 @@ GeomHcintersect <- ggproto(
     data$x <- data$xintercept
     data$y <- data$yintercept
     start <- data
-    start$x <- 0.0001
+    start$x <- -Inf
     end <- data
     end$y <- -Inf
 
