@@ -478,3 +478,101 @@ test_that("ssd_round and ssd_format error on invalid digits", {
   expect_chk_error(ssd_round(1, 1, digits = NA_real_))
   expect_chk_error(ssd_format(1, 1, digits = 0))
 })
+
+test_that("ssd_round digits auto uses two significant figures for small leading digits", {
+  expect_identical(ssd_round(5.67384, se = 0.1, digits = "auto"), 5.67)
+  expect_identical(ssd_round(5.67384, se = 0.354, digits = "auto"), 5.67)
+  expect_identical(ssd_round(2.3816, se = 1.146, digits = "auto"), 2.4)
+  expect_identical(ssd_round(4.81, se = 1.8156, digits = "auto"), 4.8)
+  expect_identical(ssd_round(123456, se = 2400, digits = "auto"), 123500)
+})
+
+test_that("ssd_round digits auto uses one significant figure for large leading digits", {
+  expect_identical(ssd_round(5.67384, se = 0.355, digits = "auto"), 5.7)
+  expect_identical(ssd_round(5.67384, se = 0.4536, digits = "auto"), 5.7)
+  expect_identical(ssd_round(5.67384, se = 0.949, digits = "auto"), 5.7)
+  expect_identical(ssd_round(1.2568, se = 0.7824, digits = "auto"), 1.3)
+  expect_identical(ssd_round(123456, se = 7640, digits = "auto"), 123000)
+})
+
+test_that("ssd_round digits auto rounds the se up from 950", {
+  expect_identical(ssd_round(5.67384, se = 0.95, digits = "auto"), 5.7)
+  expect_identical(ssd_round(5.67384, se = 0.999, digits = "auto"), 5.7)
+  expect_identical(ssd_round(5.67384, se = 1, digits = "auto"), 5.7)
+  # the published rule changes decimal place at this point
+  expect_identical(ssd_round(5.67384, se = 0.949), 5.7)
+  expect_identical(ssd_round(5.67384, se = 0.999), 6)
+})
+
+test_that("ssd_round digits auto classifies the se from three significant figures", {
+  expect_identical(
+    leading_digits(c(0.1, 0.3544, 0.3549, 0.9496, 12.34)),
+    c(100, 354, 355, 950, 123)
+  )
+  expect_identical(leading_digits(c(NA, 0, Inf, -1)), rep(NA_real_, 4))
+  expect_identical(
+    auto_digits(c(0.1, 0.354, 0.355, 0.949, 0.95, 0.999)),
+    c(2, 2, 1, 1, 2, 2)
+  )
+  expect_identical(auto_se(c(0.354, 0.95, 0.0999, 96)), c(0.354, 1, 0.1, 100))
+})
+
+test_that("ssd_round digits auto is between one and two significant figures", {
+  x <- c(0.2673, 1.2568, 2.3816, 4.81)
+  se <- c(0.4021, 0.7824, 1.146, 1.8156)
+  auto <- ssd_round(x, se, digits = "auto")
+  expect_identical(auto, c(0.3, 1.3, 2.4, 4.8))
+  expect_true(all(
+    auto == ssd_round(x, se, digits = 1) | auto == ssd_round(x, se, digits = 2)
+  ))
+})
+
+test_that("ssd_round digits auto limits the change to a fraction of the se", {
+  withr::local_seed(42)
+  se <- 10^runif(1000, -3, 3)
+  x <- se * runif(1000, 2, 100)
+  expect_lt(max(abs(ssd_round(x, se, digits = "auto") - x) / se), 0.15)
+  expect_gt(max(abs(ssd_round(x, se) - x) / se), 0.4)
+})
+
+test_that("ssd_round digits auto handles special values and bounds", {
+  expect_warning(
+    expect_identical(
+      ssd_round(c(1.234, 1.234), c(NA, 0.3), digits = "auto"),
+      c(1.234, 1.23)
+    ),
+    "1 value was not rounded"
+  )
+  expect_identical(ssd_round(0, 1, digits = "auto"), 0)
+  expect_identical(
+    ssd_round(0.99952, se = 0.2, bound = 1, digits = "auto"),
+    0.99952
+  )
+  expect_identical(
+    ssd_round(0.99952, se = 0.5, bound = 1, digits = "auto"),
+    0.9995
+  )
+  expect_identical(ssd_round(-2.5616, se = 0.2346, digits = "auto"), -2.56)
+})
+
+test_that("ssd_format digits auto retains significant trailing zeros", {
+  expect_identical(ssd_format(2.5996, se = 0.2346, digits = "auto"), "2.60")
+  expect_identical(ssd_format(2.5996, se = 0.4346, digits = "auto"), "2.6")
+  expect_identical(ssd_format(5.0012, se = 0.96, digits = "auto"), "5.0")
+  x <- c(0.2673, 1.2568, 2.3816, 4.81)
+  se <- c(0.4021, 0.7824, 1.146, 1.8156)
+  expect_identical(
+    as.numeric(ssd_format(x, se, digits = "auto")),
+    ssd_round(x, se, digits = "auto")
+  )
+  expect_identical(
+    ssd_format(ssd_round(x, se, digits = "auto"), se, digits = "auto"),
+    ssd_format(x, se, digits = "auto")
+  )
+})
+
+test_that("ssd_round and ssd_format error on invalid digits string", {
+  expect_chk_error(ssd_round(1, 1, digits = "pdg"), "positive whole number or")
+  expect_chk_error(ssd_round(1, 1, digits = c("auto", "auto")))
+  expect_chk_error(ssd_format(1, 1, digits = NA_character_))
+})
