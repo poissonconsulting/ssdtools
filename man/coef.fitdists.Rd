@@ -12,7 +12,12 @@
 \item{...}{Unused.}
 
 \item{round}{A flag specifying whether to round the estimates and standard
-errors for reporting (see \code{\link[=ssd_coef]{ssd_coef()}}).}
+errors for reporting.
+Each standard error is rounded to two significant figures and its
+estimate to the decimal place of the second significant figure of the
+rounded standard error.
+An estimate without a standard error is rounded to three significant
+figures (see \code{\link[=ssd_coef]{ssd_coef()}}).}
 }
 \description{
 A wrapper on \code{\link[=tidy.fitdists]{tidy.fitdists()}}.
@@ -20,6 +25,7 @@ A wrapper on \code{\link[=tidy.fitdists]{tidy.fitdists()}}.
 \examples{
 fits <- ssd_fit_dists(ssddata::ccme_boron)
 coef(fits)
+coef(fits, round = TRUE)
 }
 \seealso{
 \code{\link[=tidy.fitdists]{tidy.fitdists()}} and \code{\link[=ssd_coef]{ssd_coef()}}

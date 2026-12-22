@@ -24,12 +24,18 @@ stats::coef
 #'
 #' @inheritParams params
 #' @param round A flag specifying whether to round the estimates and standard
-#'   errors for reporting (see [ssd_coef()]).
+#'   errors for reporting.
+#'   Each standard error is rounded to two significant figures and its
+#'   estimate to the decimal place of the second significant figure of the
+#'   rounded standard error.
+#'   An estimate without a standard error is rounded to three significant
+#'   figures (see [ssd_coef()]).
 #' @seealso [`tidy.fitdists()`] and [`ssd_coef()`]
 #' @export
 #' @examples
 #' fits <- ssd_fit_dists(ssddata::ccme_boron)
 #' coef(fits)
+#' coef(fits, round = TRUE)
 coef.fitdists <- function(object, ..., round = FALSE) {
   tidy(object, ..., round = round)
 }
