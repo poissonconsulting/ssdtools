@@ -149,7 +149,7 @@ default arguments.
 
 - use 10,000 instead of 1,000 bootstrap samples to estimate the
   confidence intervals;
-- round the estimates when confidence intervals are estimated; and
+- round the estimates by default, using the standard errors from 100 bootstrap samples when confidence intervals are not estimated; and
 - in the case of `ssd_hc_bcanz()`, estimate the hazard concentrations
   for 1%, 5%, 10%, and 20% of species instead of 5% only.
 

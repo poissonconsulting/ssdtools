@@ -93,12 +93,25 @@ ssd_fit_bcanz <- function(
 #' BC, Canada, Australia and New Zealand for official guidelines.
 #' This function can take several minutes to run with recommended 10,000 iterations.
 #'
+#' By default the estimates are rounded for reporting from their standard
+#' errors.
+#' Without confidence intervals (`ci = FALSE`) the standard errors come from
+#' 100 bootstrap samples, so an estimate can differ by one decimal place from
+#' the one rounded with confidence intervals.
+#' Values reported as final should be taken with `ci = TRUE`, and
+#' calculations should use `round = FALSE`.
+#'
 #' A message is given when rounding makes the estimates for two adjacent
 #' proportions equal.
 #' The values are left unchanged as the ANZG guidance leaves the resolution
 #' to the jurisdiction.
 #'
 #' @inheritParams params
+#' @param round A flag specifying whether to round the estimates, standard
+#'   errors and confidence limits for reporting (see [ssd_round()]).
+#'   When `ci = FALSE` only the estimates are rounded, using standard errors
+#'   from 100 bootstrap samples that are generated with a fixed seed and not
+#'   returned.
 #' @return A tibble of corresponding hazard concentrations.
 #' @seealso [`ssd_hc()`].
 #' @family BCANZ
@@ -115,26 +128,34 @@ ssd_hc_bcanz <- function(
   ci = FALSE,
   nboot = 10000,
   min_pboot = 0.8,
-  round = ci
+  round = TRUE
 ) {
   chk_unused(...)
-  hc <- ssd_hc(
-    x,
-    proportion = proportion,
-    average = average,
-    ci = ci,
-    level = 0.95,
-    nboot = nboot,
-    min_pboot = min_pboot,
-    est_method = "multi",
-    ci_method = "weighted_samples",
-    parametric = TRUE,
-    delta = 9.21,
-    samples = FALSE,
-    save_to = NULL,
-    control = NULL,
-    round = round
-  )
+  chk_flag(ci)
+  chk_flag(round)
+  hc_fun <- function(ci, nboot, round) {
+    ssd_hc(
+      x,
+      proportion = proportion,
+      average = average,
+      ci = ci,
+      level = 0.95,
+      nboot = nboot,
+      min_pboot = min_pboot,
+      est_method = "multi",
+      ci_method = "weighted_samples",
+      parametric = TRUE,
+      delta = 9.21,
+      samples = FALSE,
+      save_to = NULL,
+      control = NULL,
+      round = round
+    )
+  }
+  hc <- hc_fun(ci = ci, nboot = nboot, round = round && ci)
+  if (round && !ci) {
+    hc <- round_no_ci(hc, hc_fun)
+  }
   if (round) {
     msg_tied_hc(hc)
   }
@@ -162,8 +183,21 @@ msg_tied_hc <- function(hc) {
 #' using settings adopted by BC, Canada, Australia and New Zealand for official guidelines.
 #' This function can take several minutes to run with recommended 10,000 iterations.
 #'
+#' By default the estimates are rounded for reporting from their standard
+#' errors.
+#' Without confidence intervals (`ci = FALSE`) the standard errors come from
+#' 100 bootstrap samples, so an estimate can differ by one decimal place from
+#' the one rounded with confidence intervals.
+#' Values reported as final should be taken with `ci = TRUE`, and
+#' calculations should use `round = FALSE`.
+#'
 #' @inheritParams ssd_hp
 #' @inheritParams params
+#' @param round A flag specifying whether to round the estimates, standard
+#'   errors and confidence limits for reporting (see [ssd_round()]).
+#'   When `ci = FALSE` only the estimates are rounded, using standard errors
+#'   from 100 bootstrap samples that are generated with a fixed seed and not
+#'   returned.
 #' @return A tibble of corresponding hazard concentrations.
 #' @seealso [`ssd_hp()`].
 #' @family BCANZ
@@ -181,7 +215,7 @@ ssd_hp_bcanz <- function(
   nboot = 10000,
   min_pboot = 0.8,
   proportion = FALSE,
-  round = ci
+  round = TRUE
 ) {
   chk_unused(...)
 
@@ -194,23 +228,60 @@ ssd_hp_bcanz <- function(
     )
   }
   chk_flag(proportion)
+  chk_flag(ci)
+  chk_flag(round)
 
-  ssd_hp(
-    x,
-    conc = conc,
-    average = average,
-    ci = ci,
-    level = 0.95,
-    nboot = nboot,
-    min_pboot = min_pboot,
-    est_method = "multi",
-    ci_method = "weighted_samples",
-    parametric = TRUE,
-    delta = 9.21,
-    proportion = proportion,
-    samples = FALSE,
-    save_to = NULL,
-    control = NULL,
-    round = round
+  hp_fun <- function(ci, nboot, round) {
+    ssd_hp(
+      x,
+      conc = conc,
+      average = average,
+      ci = ci,
+      level = 0.95,
+      nboot = nboot,
+      min_pboot = min_pboot,
+      est_method = "multi",
+      ci_method = "weighted_samples",
+      parametric = TRUE,
+      delta = 9.21,
+      proportion = proportion,
+      samples = FALSE,
+      save_to = NULL,
+      control = NULL,
+      round = round
+    )
+  }
+  hp <- hp_fun(ci = ci, nboot = nboot, round = round && ci)
+  if (round && !ci) {
+    hp <- round_no_ci(hp, hp_fun, bound = if (proportion) 1 else 100)
+  }
+  hp
+}
+
+# Rounds the estimates when there are no confidence limits using the
+# standard errors from a small bootstrap. The seed is fixed so that the
+# rounding is reproducible and the random number state is restored.
+round_no_ci <- function(hcp, fun, bound = Inf, nboot = 100L, seed = 222L) {
+  oseed <- get_random_seed()
+  on.exit(
+    if (is.null(oseed)) {
+      rm(".Random.seed", envir = globalenv())
+    } else {
+      set_random_seed(oseed)
+    }
   )
+  set.seed(seed, kind = "Mersenne-Twister", sample.kind = "Rejection")
+  se <- tryCatch(
+    suppressMessages(suppressWarnings(
+      fun(ci = TRUE, nboot = nboot, round = FALSE)$se
+    )),
+    error = function(e) NULL
+  )
+  if (length(se) != nrow(hcp)) {
+    se <- rep(NA_real_, nrow(hcp))
+  }
+  digits <- round_digits(hcp$est, se, bound)
+  warn_unrounded(hcp$est, digits, bound)
+  hcp$est <- round_half_even(hcp$est, digits)
+  hcp
 }

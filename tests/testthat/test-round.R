@@ -182,13 +182,8 @@ test_that("ssd_hc round with ci", {
   expect_identical(rounded$se, signif(hc$se, 1))
 })
 
-test_that("ssd_hc_bcanz round defaults to ci", {
+test_that("ssd_hc_bcanz rounds with ci", {
   fit <- ssd_fit_dists(ssddata::ccme_boron, dists = "lnorm")
-  expect_identical(
-    ssd_hc_bcanz(fit),
-    ssd_hc_bcanz(fit, round = FALSE)
-  )
-  expect_chk_error(ssd_hc_bcanz(fit, round = TRUE))
   withr::with_seed(10, {
     hc <- ssd_hc_bcanz(fit, ci = TRUE, nboot = 100, round = FALSE)
   })
@@ -286,14 +281,6 @@ test_that("ssd_hp round with ci", {
   )
 })
 
-test_that("ssd_hp_bcanz round defaults to ci", {
-  fit <- ssd_fit_dists(ssddata::ccme_boron, dists = "lnorm")
-  expect_identical(
-    ssd_hp_bcanz(fit, proportion = TRUE),
-    ssd_hp_bcanz(fit, proportion = TRUE, round = FALSE)
-  )
-  expect_chk_error(ssd_hp_bcanz(fit, proportion = TRUE, round = TRUE))
-})
 
 test_that("ssd_format retains significant trailing zeros", {
   expect_identical(ssd_format(0.302, se = 0.05), "0.30")
