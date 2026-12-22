@@ -23,11 +23,13 @@ stats::coef
 #' A wrapper on [`tidy.fitdists()`].
 #'
 #' @inheritParams params
-#' @seealso [`tidy.fitdists()`]
+#' @param round A flag specifying whether to round the estimates and standard
+#'   errors for reporting (see [ssd_coef()]).
+#' @seealso [`tidy.fitdists()`] and [`ssd_coef()`]
 #' @export
 #' @examples
 #' fits <- ssd_fit_dists(ssddata::ccme_boron)
 #' coef(fits)
-coef.fitdists <- function(object, ...) {
-  tidy(object, ...)
+coef.fitdists <- function(object, ..., round = FALSE) {
+  tidy(object, ..., round = round)
 }

@@ -4,12 +4,15 @@
 \alias{coef.fitdists}
 \title{Turn a fitdists Object into a Tidy Tibble}
 \usage{
-\method{coef}{fitdists}(object, ...)
+\method{coef}{fitdists}(object, ..., round = FALSE)
 }
 \arguments{
 \item{object}{The object.}
 
 \item{...}{Unused.}
+
+\item{round}{A flag specifying whether to round the estimates and standard
+errors for reporting (see \code{\link[=ssd_coef]{ssd_coef()}}).}
 }
 \description{
 A wrapper on \code{\link[=tidy.fitdists]{tidy.fitdists()}}.
@@ -19,5 +22,5 @@ fits <- ssd_fit_dists(ssddata::ccme_boron)
 coef(fits)
 }
 \seealso{
-\code{\link[=tidy.fitdists]{tidy.fitdists()}}
+\code{\link[=tidy.fitdists]{tidy.fitdists()}} and \code{\link[=ssd_coef]{ssd_coef()}}
 }

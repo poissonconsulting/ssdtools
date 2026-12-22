@@ -4,7 +4,7 @@
 \alias{tidy.fitdists}
 \title{Turn a fitdists Object into a Tibble}
 \usage{
-\method{tidy}{fitdists}(x, all = FALSE, ...)
+\method{tidy}{fitdists}(x, all = FALSE, ..., round = FALSE)
 }
 \arguments{
 \item{x}{The object.}
@@ -12,6 +12,9 @@
 \item{all}{A flag specifying whether to also return transformed parameters.}
 
 \item{...}{Unused.}
+
+\item{round}{A flag specifying whether to round the estimates and standard
+errors for reporting (see \code{\link[=ssd_coef]{ssd_coef()}}).}
 }
 \value{
 A tidy tibble of the estimates and standard errors.
@@ -27,7 +30,7 @@ tidy(fits)
 tidy(fits, all = TRUE)
 }
 \seealso{
-\code{\link[=coef.fitdists]{coef.fitdists()}}
+\code{\link[=coef.fitdists]{coef.fitdists()}} and \code{\link[=ssd_coef]{ssd_coef()}}
 
 Other generics:
 \code{\link[=augment.fitdists]{augment.fitdists()}},

@@ -61,17 +61,23 @@ tidy.tmbfit <- function(x, all = FALSE, ...) {
 #' terms (term) and distributions (dist).
 #'
 #' @inheritParams params
+#' @param round A flag specifying whether to round the estimates and standard
+#'   errors for reporting (see [ssd_coef()]).
 #' @return A tidy tibble of the estimates and standard errors.
 #' @family generics
-#' @seealso [`coef.fitdists()`]
+#' @seealso [`coef.fitdists()`] and [`ssd_coef()`]
 #' @export
 #' @examples
 #' fits <- ssd_fit_dists(ssddata::ccme_boron)
 #' tidy(fits)
 #' tidy(fits, all = TRUE)
-tidy.fitdists <- function(x, all = FALSE, ...) {
+tidy.fitdists <- function(x, all = FALSE, ..., round = FALSE) {
   chk_unused(...)
+  chk_flag(round)
   x <- lapply(x, tidy, all = all)
   x <- dplyr::bind_rows(x)
+  if (round) {
+    x <- round_coef(x)
+  }
   x
 }
