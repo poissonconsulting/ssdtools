@@ -159,3 +159,65 @@ test_that("ssd_plot with more than one hc value", {
   expect_true(all(c("\n1.26", "\n4.81") %in% labels))
   expect_snapshot_plot(gp, "boron_hc_multi")
 })
+
+x_labels <- function(gp) {
+  ggplot2::ggplot_build(gp)$layout$panel_params[[1]]$x$get_labels()
+}
+
+test_that("ssd_plot round labels hc by the rounding rule", {
+  gp <- ssd_plot(ssddata::ccme_boron, boron_pred, round = TRUE)
+  expect_true("\n1.3" %in% x_labels(gp))
+  expect_false("\n1.26" %in% x_labels(gp))
+  expect_snapshot_plot(gp, "boron_round")
+
+  hc <- boron_pred[boron_pred$proportion == 0.05, ]
+  expect_identical(ssd_format(hc$est, hc$se), "1.3")
+})
+
+test_that("ssd_plot round = FALSE is the default", {
+  expect_identical(
+    x_labels(ssd_plot(ssddata::ccme_boron, boron_pred, round = FALSE)),
+    x_labels(ssd_plot(ssddata::ccme_boron, boron_pred))
+  )
+  expect_true("\n1.26" %in% x_labels(ssd_plot(ssddata::ccme_boron, boron_pred)))
+})
+
+test_that("ssd_plot round with more than one hc value", {
+  gp <- ssd_plot(
+    ssddata::ccme_boron,
+    boron_pred,
+    hc = c(0.05, 0.2),
+    round = TRUE
+  )
+  expect_true(all(c("\n1.3", "\n5") %in% x_labels(gp)))
+})
+
+test_that("ssd_plot round has no effect without hc", {
+  expect_identical(
+    x_labels(ssd_plot(
+      ssddata::ccme_boron,
+      boron_pred,
+      hc = NULL,
+      round = TRUE
+    )),
+    x_labels(ssd_plot(ssddata::ccme_boron, boron_pred, hc = NULL))
+  )
+})
+
+test_that("ssd_plot round errors without standard errors", {
+  pred <- boron_pred
+  pred$se <- NA_real_
+  expect_chk_error(
+    ssd_plot(ssddata::ccme_boron, pred, round = TRUE),
+    "do not have a standard error"
+  )
+  pred$se <- NULL
+  expect_chk_error(ssd_plot(ssddata::ccme_boron, pred, round = TRUE))
+  expect_chk_error(ssd_plot(ssddata::ccme_boron, boron_pred, round = NA))
+})
+
+test_that("hc_round_label uses big.mark and decimal.mark and keeps trailing zeros", {
+  expect_identical(hc_round_label(1713, 120, ",", "."), "1,700")
+  expect_identical(hc_round_label(12345.302, 0.05, ".", ","), "12.345,30")
+  expect_identical(hc_round_label(0.302, 0.05, ",", "."), "0.30")
+})

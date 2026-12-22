@@ -36,6 +36,8 @@
 
 - `ssd_hc_bcanz()` now gives a message when rounding makes the estimates for two adjacent proportions equal (poissonconsulting/ssdtools#219).
 
+- Added a `round = FALSE` argument to `ssd_plot()` to label each hazard concentration with its estimate rounded from its standard error, and a `hc_label = NULL` argument to `ssd_label_comma_hc()` (poissonconsulting/ssdtools#248).
+
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
 
 - Added a `bound = Inf` argument to `ssd_round()` so that values with an upper bound, such as hazard proportions, are rounded in the same way as by `ssd_hp(round = TRUE)`.

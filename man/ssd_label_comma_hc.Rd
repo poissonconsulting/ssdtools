@@ -10,7 +10,8 @@ ssd_label_comma_hc(
   digits = 3,
   ...,
   big.mark = ",",
-  decimal.mark = getOption("OutDec", ".")
+  decimal.mark = getOption("OutDec", "."),
+  hc_label = NULL
 )
 }
 \arguments{
@@ -23,6 +24,9 @@ ssd_label_comma_hc(
 \item{big.mark}{A string specifying the thousands separator.}
 
 \item{decimal.mark}{A string specifying the numeric decimal point.}
+
+\item{hc_label}{A character vector of the labels to use for the values of
+\code{hc_value} (or NULL to label them like the other breaks).}
 }
 \value{
 A "labelling" function that takes a vector x and

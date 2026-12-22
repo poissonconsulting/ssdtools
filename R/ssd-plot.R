@@ -28,7 +28,8 @@ plot_coord_scale <- function(
   suffix,
   xbreaks = waiver(),
   xlimits = NULL,
-  hc_value = NULL
+  hc_value = NULL,
+  hc_label = NULL
 ) {
   chk_string(xlab)
   chk_string(ylab)
@@ -56,7 +57,8 @@ plot_coord_scale <- function(
     ssd_label_fun <- ssd_label_comma_hc(
       hc_value,
       big.mark = big.mark,
-      decimal.mark = decimal.mark
+      decimal.mark = decimal.mark,
+      hc_label = hc_label
     )
   }
 
@@ -85,10 +87,16 @@ plot_coord_scale <- function(
 #'
 #' @inheritParams params
 #' @param shape A string of the column in data for the shape aesthetic.
+#' @param round A flag specifying whether to label each hazard concentration
+#'   with its estimate rounded from its standard error, in the same way as
+#'   [ssd_hc()] with `round = TRUE` (see [ssd_round()]), instead of to three
+#'   significant figures.
+#'   The predictions must then include the standard errors.
 #' @seealso [`ssd_plot_cdf()`] and [`geom_ssdpoint()`]
 #' @export
 #' @examples
 #' ssd_plot(ssddata::ccme_boron, boron_pred, label = "Species", shape = "Group")
+#' ssd_plot(ssddata::ccme_boron, boron_pred, round = TRUE)
 ssd_plot <- function(
   data,
   pred,
@@ -117,7 +125,8 @@ ssd_plot <- function(
   xlimits = NULL,
   text_size = 11,
   label_size = 2.5,
-  theme_classic = FALSE
+  theme_classic = FALSE,
+  round = FALSE
 ) {
   if (lifecycle::is_present(size)) {
     lifecycle::deprecate_warn(
@@ -131,6 +140,7 @@ ssd_plot <- function(
   }
   .chk_data(data, left, right, weight = NULL, missing = TRUE)
   chk_unused(...)
+  chk_flag(round)
   chk_null_or(label, vld = vld_string)
   chk_null_or(shape, vld = vld_string)
   chk_null_or(color, vld = vld_string)
@@ -311,8 +321,18 @@ ssd_plot <- function(
   }
 
   hc_value <- NULL
+  hc_label <- NULL
   if (!is.null(hc)) {
-    hc_value <- pred$est[pred$proportion %in% hc]
+    hc_pred <- pred[pred$proportion %in% hc, ]
+    hc_value <- hc_pred$est
+    if (round) {
+      hc_label <- hc_round_label(
+        hc_pred$est,
+        hc_pred[["se"]],
+        big.mark = big.mark,
+        decimal.mark = decimal.mark
+      )
+    }
   }
   gp <- gp +
     plot_coord_scale(
@@ -325,7 +345,8 @@ ssd_plot <- function(
       trans = trans,
       xbreaks = xbreaks,
       xlimits = xlimits,
-      hc_value = hc_value
+      hc_value = hc_value,
+      hc_label = hc_label
     )
 
   if (!is.null(label)) {
@@ -351,4 +372,22 @@ ssd_plot <- function(
     )
 
   gp
+}
+
+hc_round_label <- function(est, se, big.mark, decimal.mark) {
+  if (is.null(se) || any(!is.finite(se) | se <= 0)) {
+    abort_chk(
+      "`round` must be FALSE when the hazard concentrations in `pred` ",
+      "do not have a standard error."
+    )
+  }
+  label <- strsplit(ssd_format(est, se), ".", fixed = TRUE)
+  vapply(
+    label,
+    function(x) {
+      x[1] <- prettyNum(x[1], big.mark = big.mark, decimal.mark = decimal.mark)
+      paste(x, collapse = decimal.mark)
+    },
+    character(1)
+  )
 }

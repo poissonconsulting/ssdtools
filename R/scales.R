@@ -50,6 +50,8 @@ ssd_label_comma <- function(
 #' If a value of `hc_value` is present in breaks, put on new line and make bold.
 #'
 #' @inheritParams params
+#' @param hc_label A character vector of the labels to use for the values of
+#'   `hc_value` (or NULL to label them like the other breaks).
 #'
 #' @return A "labelling" function that takes a vector x and
 #' returns a character vector of `length(x)` giving a label for each input value.
@@ -68,12 +70,18 @@ ssd_label_comma_hc <- function(
   digits = 3,
   ...,
   big.mark = ",",
-  decimal.mark = getOption("OutDec", ".")
+  decimal.mark = getOption("OutDec", "."),
+  hc_label = NULL
 ) {
   chk_unused(...)
   chk_numeric(hc_value)
   chk_not_any_na(hc_value)
   chk_gt(length(hc_value))
+  if (!is.null(hc_label)) {
+    chk_character(hc_label)
+    chk_not_any_na(hc_label)
+    chk_identical(length(hc_label), length(hc_value))
+  }
 
   function(x) {
     label_fun <- ssd_label_comma(
@@ -87,6 +95,9 @@ ssd_label_comma_hc <- function(
       ~ {
         if (is.na(.x) || !.x %in% hc_labels) {
           return(.x)
+        }
+        if (!is.null(hc_label)) {
+          return(paste0("\n", hc_label[match(.x, hc_labels)]))
         }
         paste0("\n", .x)
       }
