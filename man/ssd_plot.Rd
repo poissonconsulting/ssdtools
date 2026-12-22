@@ -32,7 +32,8 @@ ssd_plot(
   xlimits = NULL,
   text_size = 11,
   label_size = 2.5,
-  theme_classic = FALSE
+  theme_classic = FALSE,
+  round = FALSE
 )
 }
 \arguments{
@@ -103,12 +104,19 @@ Use NA to refer to the existing minimum or maximum limits.
 \item{label_size}{A number for the size of the labels.}
 
 \item{theme_classic}{A flag specifying whether to use the classic theme or the default.}
+
+\item{round}{A flag specifying whether to label each hazard concentration
+with its estimate rounded from its standard error, in the same way as
+\code{\link[=ssd_hc]{ssd_hc()}} with \code{round = TRUE} (see \code{\link[=ssd_round]{ssd_round()}}), instead of to three
+significant figures.
+The predictions must then include the standard errors.}
 }
 \description{
 Plots species sensitivity data and distributions.
 }
 \examples{
 ssd_plot(ssddata::ccme_boron, boron_pred, label = "Species", shape = "Group")
+ssd_plot(ssddata::ccme_boron, boron_pred, round = TRUE)
 }
 \seealso{
 \code{\link[=ssd_plot_cdf]{ssd_plot_cdf()}} and \code{\link[=geom_ssdpoint]{geom_ssdpoint()}}

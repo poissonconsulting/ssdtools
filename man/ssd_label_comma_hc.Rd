@@ -10,7 +10,8 @@ ssd_label_comma_hc(
   digits = 3,
   ...,
   big.mark = ",",
-  decimal.mark = getOption("OutDec", ".")
+  decimal.mark = getOption("OutDec", "."),
+  hc_label = NULL
 )
 }
 \arguments{

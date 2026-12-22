@@ -66,3 +66,15 @@ test_that("ssd_label_comma_hc errors on invalid hc_value", {
   expect_chk_error(ssd_label_comma_hc(NA_real_))
   expect_chk_error(ssd_label_comma_hc(numeric(0)))
 })
+
+test_that("ssd_label_comma_hc uses hc_label for the hc values", {
+  expect_identical(
+    ssd_label_comma_hc(c(1.26, 2.38), hc_label = c("1.3", "2"))(
+      c(1, 1.26, 2.38, 10)
+    ),
+    c("1", "\n1.3", "\n2", "10")
+  )
+  expect_chk_error(ssd_label_comma_hc(1.26, hc_label = 1.3))
+  expect_chk_error(ssd_label_comma_hc(1.26, hc_label = c("1.3", "2")))
+  expect_chk_error(ssd_label_comma_hc(1.26, hc_label = NA_character_))
+})
