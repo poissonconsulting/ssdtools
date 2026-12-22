@@ -32,6 +32,8 @@
 
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
 
+- Added a `bound = Inf` argument to `ssd_round()` so that values with an upper bound, such as hazard proportions, are rounded in the same way as by `ssd_hp(round = TRUE)`.
+
 ## Deprecations
 
 - `comma_signif()` now warns that it is deprecated.

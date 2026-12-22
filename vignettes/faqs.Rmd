@@ -145,10 +145,11 @@ as.data.frame(ssd_hp(dists, conc = c(1, 100), ci = TRUE, nboot = 100, proportion
 As the rounding is based on the standard error, `round = TRUE` requires `ci = TRUE`.
 `ssd_hc_bcanz()` and `ssd_hp_bcanz()` round by default when `ci = TRUE`.
 
-To apply the same rule to other values use `ssd_round()`.
+To apply the same rule to other values use `ssd_round()`, with `bound = 1` for hazard proportions.
 
 ```{r}
 ssd_round(5.6738, se = 0.4536)
+ssd_round(0.9995, se = 0.001, bound = 1)
 ```
 
 As the rounded values are numbers they are printed without trailing zeros.

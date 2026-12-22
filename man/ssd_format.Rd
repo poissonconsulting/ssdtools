@@ -2,15 +2,18 @@
 % Please edit documentation in R/round.R
 \name{ssd_format}
 \alias{ssd_format}
-\title{Format Rounded Hazard Concentrations}
+\title{Format Rounded Hazard Concentrations and Proportions}
 \usage{
-ssd_format(x, se)
+ssd_format(x, se, bound = Inf)
 }
 \arguments{
 \item{x}{A numeric vector of values to round.}
 
 \item{se}{A non-negative numeric vector of the standard errors of \code{x}
 of length 1 or the same length as \code{x}.}
+
+\item{bound}{A positive number of the upper bound of \code{x}.
+By default \code{Inf} (no upper bound).}
 }
 \value{
 A character vector of the rounded values.
@@ -22,8 +25,8 @@ of 0.302 with a standard error (SE) of 0.05 is returned as \code{"0.30"}.
 }
 \details{
 The strings are for reporting, in a table for example.
-The confidence limits and the SE of a value can be formatted using the SE of
-the value.
+The values can be unrounded or already rounded, as rounding a rounded value
+does not change it.
 Values whose SE is missing, zero, or not finite are not rounded and a
 warning is given.
 Calculations should be performed on the unrounded values.
@@ -33,8 +36,11 @@ ssd_format(0.302, se = 0.05)
 ssd_format(5.6738, se = 0.4536)
 ssd_format(1713, se = 1200)
 
-# the estimate, confidence limits, and standard error
-ssd_format(c(1.2568, 0.5298, 3.9488, 0.8257), se = 0.8257)
+# a rounded value
+ssd_format(ssd_round(0.302, se = 0.05), se = 0.05)
+
+# a hazard proportion close to 1
+ssd_format(0.99952, se = 0.001, bound = 1)
 }
 \seealso{
 \code{\link[=ssd_round]{ssd_round()}} and \code{\link[=ssd_hc]{ssd_hc()}}
