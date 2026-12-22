@@ -162,7 +162,10 @@ round_hcp <- function(x, bound = Inf) {
   # An estimate on a bound is exact but its limits are rounded from the SE.
   se_digits <- -first_place(round_half_even(x$se, one_signif_digits(x$se)))
   on_bound <- bound_distance(x$est, bound) == 0 & is.finite(x$se) & x$se > 0
-  limit_digits <- digits
+  est <- round_half_even(x$est, digits)
+  # The limits take the decimal place of the rounded estimate, which is one
+  # fewer when rounding carries the estimate to a power of ten (0.096 to 0.1).
+  limit_digits <- round_digits(est, x$se, bound)
   limit_digits[on_bound %in% TRUE] <- se_digits[on_bound %in% TRUE]
   for (cl in c("lcl", "ucl")) {
     cl_digits <- pmax(
@@ -174,7 +177,7 @@ round_hcp <- function(x, bound = Inf) {
     x[[cl]] <- round_half_even(x[[cl]], cl_digits)
   }
   x$se <- round_half_even(x$se, one_signif_digits(x$se))
-  x$est <- round_half_even(x$est, digits)
+  x$est <- est
   x
 }
 
