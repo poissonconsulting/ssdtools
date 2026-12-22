@@ -67,8 +67,8 @@
 #' by the AICc derived weights  (`est_method = 'arithmetic'`) or
 #' or to use the geometric mean instead (`est_method = 'geometric'`).
 #' @param fitdists An object of class fitdists.
-#' @param hc A value between 0 and 1 indicating the proportion hazard concentration (or NULL).
-#' @param hc_value A number of the hazard concentration value to offset.
+#' @param hc A numeric vector of one or more values between 0 and 1 indicating the proportion hazard concentrations (or NULL).
+#' @param hc_value A numeric vector of one or more hazard concentration values to offset.
 #' @param label A string of the column in data with the labels.
 #' @param label_size A number for the size of the labels.
 #' @param left A string of the column in data with the concentrations.

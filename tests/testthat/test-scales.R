@@ -53,3 +53,16 @@ test_that("ssd_label_comma_hc marks hc with big.mark and decimal.mark", {
     "\n1-26"
   )
 })
+
+test_that("ssd_label_comma_hc puts several hc labels on their own lines", {
+  expect_identical(
+    ssd_label_comma_hc(c(1.26, 2.38))(c(1, 1.26, 2.38, 10)),
+    c("1", "\n1.26", "\n2.38", "10")
+  )
+})
+
+test_that("ssd_label_comma_hc errors on invalid hc_value", {
+  expect_chk_error(ssd_label_comma_hc("1"))
+  expect_chk_error(ssd_label_comma_hc(NA_real_))
+  expect_chk_error(ssd_label_comma_hc(numeric(0)))
+})

@@ -3,7 +3,7 @@
 \name{ssd_label_comma_hc}
 \alias{ssd_label_comma_hc}
 \title{Label numbers with significant digits and comma.
-If \code{hc_value} is present in breaks, put on new line and make bold.}
+If a value of \code{hc_value} is present in breaks, put on new line and make bold.}
 \usage{
 ssd_label_comma_hc(
   hc_value,
@@ -14,7 +14,7 @@ ssd_label_comma_hc(
 )
 }
 \arguments{
-\item{hc_value}{A number of the hazard concentration value to offset.}
+\item{hc_value}{A numeric vector of one or more hazard concentration values to offset.}
 
 \item{digits}{A whole number specifying the number of significant figures.}
 
@@ -27,12 +27,12 @@ ssd_label_comma_hc(
 \value{
 A "labelling" function that takes a vector x and
 returns a character vector of \code{length(x)} giving a label for each input value.
-The label for \code{hc_value} is prefixed with a newline so that it is drawn
+The label for each value of \code{hc_value} is prefixed with a newline so that it is drawn
 on its own line, and bold by \code{\link[=ssd_element_text_hc]{ssd_element_text_hc()}}.
 }
 \description{
 Label numbers with significant digits and comma.
-If \code{hc_value} is present in breaks, put on new line and make bold.
+If a value of \code{hc_value} is present in breaks, put on new line and make bold.
 }
 \examples{
 ggplot2::ggplot(data = ssddata::anon_e, ggplot2::aes(x = Conc / 10)) +

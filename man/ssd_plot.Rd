@@ -66,7 +66,7 @@ ssd_plot(
 
 \item{ribbon}{A flag indicating whether to plot the confidence interval as a grey ribbon as opposed to green solid lines.}
 
-\item{hc}{A value between 0 and 1 indicating the proportion hazard concentration (or NULL).}
+\item{hc}{A numeric vector of one or more values between 0 and 1 indicating the proportion hazard concentrations (or NULL).}
 
 \item{shift_x}{The value to multiply the label x values by (after adding \code{add_x}).}
 
