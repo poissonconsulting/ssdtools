@@ -126,3 +126,38 @@ test_that("glance reweight same log_lik", {
   expect_equal(glance_cens$wt, glance$wt, tolerance = 1e-04)
   expect_identical(glance_cens_n$wt, rep(NA_real_, 3))
 })
+
+test_that("glance round", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+
+  unrounded <- glance(fits, wt = TRUE)
+  rounded <- glance(fits, wt = TRUE, round = TRUE)
+
+  expect_identical(glance(fits, wt = TRUE, round = FALSE), unrounded)
+  expect_identical(names(rounded), names(unrounded))
+  expect_identical(rounded$log_lik, round(unrounded$log_lik, 1))
+  expect_identical(rounded$aic, round(unrounded$aic, 1))
+  expect_identical(rounded$aicc, round(unrounded$aicc, 1))
+  expect_identical(rounded$delta, round(unrounded$delta, 1))
+  expect_identical(rounded$wt, round(unrounded$wt, 3))
+  expect_false(identical(rounded$aicc, unrounded$aicc))
+  expect_identical(
+    rounded[c("dist", "npars", "nobs")],
+    unrounded[c("dist", "npars", "nobs")]
+  )
+
+  gof <- ssd_gof(fits, wt = TRUE)
+  cols <- c("dist", "npars", "nobs", "log_lik", "aic", "aicc", "delta", "wt")
+  expect_identical(rounded[cols], gof[cols])
+
+  expect_chk_error(glance(fits, wt = TRUE, round = NA))
+})
+
+test_that("glance round keeps aicc of Inf", {
+  data <- data.frame(Conc = c(0.1, 0.3, 1, 3, 10))
+  fit <- ssd_fit_dists(data, dists = c("lnorm", "lnorm_lnorm"), nrow = 5)
+
+  glance <- glance(fit, wt = TRUE, round = TRUE)
+  expect_identical(glance$aicc[glance$dist == "lnorm_lnorm"], Inf)
+  expect_identical(glance$wt[glance$dist == "lnorm_lnorm"], 0)
+})

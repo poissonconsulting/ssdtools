@@ -18,6 +18,8 @@
 
 - Added a `round = FALSE` argument to `coef()` and `tidy()` to round the estimates and standard errors for reporting.
 
+- Added a `round = FALSE` argument to `glance()` to round the values in the same way as `ssd_gof()`.
+
 - Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitburrlioz()` so that it has all the arguments of `ssd_hc()`.
 
 - Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitdists()` so that it has all the arguments of `ssd_hc()` (#452).

@@ -4,7 +4,7 @@
 \alias{glance.fitdists}
 \title{Get a tibble summarizing each distribution}
 \usage{
-\method{glance}{fitdists}(x, ..., wt = FALSE)
+\method{glance}{fitdists}(x, ..., wt = FALSE, round = FALSE)
 }
 \arguments{
 \item{x}{The object.}
@@ -12,6 +12,9 @@
 \item{...}{Unused.}
 
 \item{wt}{A flag specifying whether to return the Akaike weight as "wt" instead of "weight".}
+
+\item{round}{A flag specifying whether to round the values for reporting,
+in the same way as \code{\link[=ssd_gof]{ssd_gof()}}.}
 }
 \value{
 A tidy tibble of the distributions.
@@ -27,6 +30,7 @@ correction is undefined.
 \examples{
 fits <- ssd_fit_dists(ssddata::ccme_boron)
 glance(fits, wt = TRUE)
+glance(fits, wt = TRUE, round = TRUE)
 }
 \seealso{
 \code{\link[=ssd_gof]{ssd_gof()}}

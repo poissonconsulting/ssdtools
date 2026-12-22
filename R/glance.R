@@ -48,6 +48,8 @@ generics::glance
 #' correction is undefined.
 #'
 #' @inheritParams params
+#' @param round A flag specifying whether to round the values for reporting,
+#'   in the same way as [`ssd_gof()`].
 #' @return A tidy tibble of the distributions.
 #' @family generics
 #' @seealso [`ssd_gof()`]
@@ -55,8 +57,10 @@ generics::glance
 #' @examples
 #' fits <- ssd_fit_dists(ssddata::ccme_boron)
 #' glance(fits, wt = TRUE)
-glance.fitdists <- function(x, ..., wt = FALSE) {
+#' glance(fits, wt = TRUE, round = TRUE)
+glance.fitdists <- function(x, ..., wt = FALSE, round = FALSE) {
   chk_unused(...)
+  chk_flag(round)
 
   if (vld_flag(wt) && !wt) {
     lifecycle::deprecate_soft(
@@ -76,8 +80,18 @@ glance.fitdists <- function(x, ..., wt = FALSE) {
     tbl$delta <- tbl$aic - min(tbl$aic)
   }
   tbl$wt <- exp(-tbl$delta / 2) / sum(exp(-tbl$delta / 2))
+  if (round) {
+    tbl <- round_glance(tbl)
+  }
   if (!wt) {
     tbl <- dplyr::rename(tbl, "weight" = "wt")
   }
+  tbl
+}
+
+round_glance <- function(tbl) {
+  decimal <- c("log_lik", "aic", "aicc", "delta")
+  tbl[decimal] <- lapply(tbl[decimal], round, digits = 1)
+  tbl$wt <- round(tbl$wt, 3)
   tbl
 }
