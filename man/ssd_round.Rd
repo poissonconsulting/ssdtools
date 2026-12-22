@@ -16,7 +16,8 @@ of length 1 or the same length as \code{x}.}
 By default \code{Inf} (no upper bound).}
 
 \item{digits}{A positive whole number of the number of significant figures
-of the SE to round to.}
+of the SE to round to, or \code{"auto"} to choose one or two from the leading
+digits of the SE.}
 }
 \value{
 A numeric vector of the rounded values.
@@ -53,6 +54,12 @@ The default of 1 is the rule above.
 With \code{digits = 2} the SE is rounded to two significant figures and the
 value is reported to the decimal place of the second of them, or to two
 significant figures where the reported SE is greater than the value.
+With \code{digits = "auto"} the number of significant figures depends on the
+three leading digits of the SE, following the Particle Data Group:
+two where they are 100 to 354, one where they are 355 to 949, and where
+they are 950 to 999 the SE is rounded up to 1000 and two are kept.
+This limits the change due to rounding to about 14\% of the SE, compared
+to up to 50\% with \code{digits = 1}.
 
 Values whose SE is missing, zero, or not finite are not rounded and a
 warning is given.
@@ -71,6 +78,9 @@ ssd_round(0.9995, se = 0.001, bound = 1)
 
 # to the second significant figure of the SE
 ssd_round(5.6738, se = 0.4536, digits = 2)
+
+# one or two significant figures depending on the SE
+ssd_round(c(5.6738, 5.6738), se = c(0.4536, 0.2536), digits = "auto")
 }
 \references{
 Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.

@@ -44,6 +44,8 @@
 
 - Added a `digits = 1` argument to `ssd_round()` and `ssd_format()` to set the number of significant figures of the standard error to round to (poissonconsulting/ssdtools#218).
 
+- `ssd_round()` and `ssd_format()` now accept `digits = "auto"` to round to one or two significant figures of the standard error depending on its leading digits, following the Particle Data Group (poissonconsulting/ssdtools#251).
+
 ## Deprecations
 
 - `comma_signif()` now warns that it is deprecated.

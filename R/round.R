@@ -45,6 +45,12 @@
 #' With `digits = 2` the SE is rounded to two significant figures and the
 #' value is reported to the decimal place of the second of them, or to two
 #' significant figures where the reported SE is greater than the value.
+#' With `digits = "auto"` the number of significant figures depends on the
+#' three leading digits of the SE, following the Particle Data Group:
+#' two where they are 100 to 354, one where they are 355 to 949, and where
+#' they are 950 to 999 the SE is rounded up to 1000 and two are kept.
+#' This limits the change due to rounding to about 14% of the SE, compared
+#' to up to 50% with `digits = 1`.
 #'
 #' Values whose SE is missing, zero, or not finite are not rounded and a
 #' warning is given.
@@ -58,7 +64,8 @@
 #' @param bound A positive number of the upper bound of `x`.
 #'   By default `Inf` (no upper bound).
 #' @param digits A positive whole number of the number of significant figures
-#'   of the SE to round to.
+#'   of the SE to round to, or `"auto"` to choose one or two from the leading
+#'   digits of the SE.
 #' @return A numeric vector of the rounded values.
 #' @references
 #'
@@ -77,14 +84,16 @@
 #'
 #' # to the second significant figure of the SE
 #' ssd_round(5.6738, se = 0.4536, digits = 2)
+#'
+#' # one or two significant figures depending on the SE
+#' ssd_round(c(5.6738, 5.6738), se = c(0.4536, 0.2536), digits = "auto")
 ssd_round <- function(x, se, bound = Inf, digits = 1) {
   chk_numeric(x)
   chk_numeric(se)
   chk_gte(se, 0)
   chk_number(bound)
   chk_gt(bound, 0)
-  chk_whole_number(digits)
-  chk_gte(digits, 1)
+  chk_round_digits(digits)
   if (any(x > bound, na.rm = TRUE)) {
     abort_chk("`x` must not be greater than `bound` (", bound, ").")
   }
@@ -132,6 +141,7 @@ ssd_round <- function(x, se, bound = Inf, digits = 1) {
 #' # to the second significant figure of the SE
 #' ssd_format(25.1268, se = 7.6404, digits = 2)
 #' ssd_format(2.5996, se = 0.2346, digits = 2)
+#' ssd_format(2.5996, se = 0.2346, digits = "auto")
 ssd_format <- function(x, se, bound = Inf, digits = 1) {
   rounded <- ssd_round(x, se, bound, digits)
   # digits from the rounded value so that 0.096 with an SE of 0.5,
@@ -211,10 +221,51 @@ one_signif_digits <- function(x, bound = Inf) {
 round_digits <- function(x, se, bound = Inf, digits = 1) {
   dist <- bound_distance(x, bound)
   ok <- is.finite(dist) & dist > 0 & is.finite(se) & se > 0
+  if (identical(digits, "auto")) {
+    digits <- auto_digits(se)
+    se <- auto_se(se)
+  } else {
+    digits <- rep(digits, length(se))
+  }
   se <- round_half_even(se, one_signif_digits(se) + digits - 1)
   places <- rep(NA_real_, length(x))
-  places[ok] <- -first_place(pmin(se[ok], dist[ok])) + digits - 1
+  places[ok] <- -first_place(pmin(se[ok], dist[ok])) + digits[ok] - 1
   places
+}
+
+chk_round_digits <- function(digits) {
+  if (identical(digits, "auto")) {
+    return(invisible(digits))
+  }
+  if (!vld_whole_number(digits) || digits < 1) {
+    abort_chk("`digits` must be a positive whole number or \"auto\".")
+  }
+  invisible(digits)
+}
+
+# The three leading digits of the standard error, from 100 to 999.
+leading_digits <- function(se) {
+  ok <- is.finite(se) & se > 0
+  lead <- rep(NA_real_, length(se))
+  se <- signif(se[ok], 3)
+  lead[ok] <- round(se / 10^first_place(se) * 100)
+  lead
+}
+
+# The Particle Data Group rule: two significant figures of the standard
+# error when its three leading digits are 100 to 354 and one when they are
+# 355 to 949. From 950 to 999 it is rounded up to 1000 and two are kept.
+auto_digits <- function(se) {
+  lead <- leading_digits(se)
+  digits <- rep(2, length(se))
+  digits[lead %in% 355:949] <- 1
+  digits
+}
+
+auto_se <- function(se) {
+  up <- leading_digits(se) %in% 950:999
+  se[up] <- 10^(first_place(signif(se[up], 3)) + 1)
+  se
 }
 
 round_half_even <- function(x, digits) {

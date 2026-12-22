@@ -168,6 +168,15 @@ ssd_round(5.6738, se = 0.4536, digits = 2)
 ssd_format(2.5996, se = 0.2346, digits = 2)
 ```
 
+With `digits = "auto"` they round to two significant figures of the standard error where its three leading digits are 100 to 354 and to one where they are 355 to 949; from 950 to 999 the standard error is rounded up to 1000 and two are kept.
+This rule, which is used by the Particle Data Group, limits the change due to rounding to about 14% of the standard error, compared to up to 50% when rounding to the first significant figure.
+It is not the rule in .
+
+```{r}
+ssd_round(c(2.3816, 1.2568), se = c(1.146, 0.7824))
+ssd_round(c(2.3816, 1.2568), se = c(1.146, 0.7824), digits = "auto")
+```
+
 Calculations should be performed on the unrounded values.
 
 <div id="refs"></div>

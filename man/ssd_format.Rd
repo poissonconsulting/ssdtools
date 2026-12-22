@@ -16,7 +16,8 @@ of length 1 or the same length as \code{x}.}
 By default \code{Inf} (no upper bound).}
 
 \item{digits}{A positive whole number of the number of significant figures
-of the SE to round to.}
+of the SE to round to, or \code{"auto"} to choose one or two from the leading
+digits of the SE.}
 }
 \value{
 A character vector of the rounded values.
@@ -48,6 +49,7 @@ ssd_format(0.99952, se = 0.001, bound = 1)
 # to the second significant figure of the SE
 ssd_format(25.1268, se = 7.6404, digits = 2)
 ssd_format(2.5996, se = 0.2346, digits = 2)
+ssd_format(2.5996, se = 0.2346, digits = "auto")
 }
 \seealso{
 \code{\link[=ssd_round]{ssd_round()}} and \code{\link[=ssd_hc]{ssd_hc()}}
