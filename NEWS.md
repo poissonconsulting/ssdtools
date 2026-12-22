@@ -30,6 +30,8 @@
 
 - Added `ssd_format()` to round values in the same way as `ssd_round()` and return them as strings that retain their significant trailing zeros (poissonconsulting/ssdtools#218).
 
+- Added `ssd_format_table()` to format the estimates, standard errors, and confidence limits in a table of hazard concentrations, hazard proportions, or coefficients as strings that retain their significant trailing zeros (poissonconsulting/ssdtools#218).
+
 - Added a `svalue = FALSE` argument to `ssd_gof()` to return the s-values of the Anderson-Darling, Kolmogorov-Smirnov, and Cramer-von Mises tests (poissonconsulting/ssdtools#228).
 
 - Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).
@@ -61,6 +63,8 @@
 - Scoped all internal function lookups by name to the ssdtools namespace so that functions of the same name in attached packages or the global environment are no longer called (poissonconsulting/ssdtools#187).
 
 - `ssd_fit_dists()` and `ssd_fit_bcanz()` now drop, with a warning, fits whose scale parameters collapse onto tied values, which previously could receive all the AICc weight (poissonconsulting/ssdtools#206).
+
+- `ssd_hc()`, `ssd_hp()`, and `predict()` with `round = TRUE` now round the confidence limits to the decimal place of the rounded estimate when rounding carries the estimate to a power of ten, for example 0.96 to 1, where they previously kept one more decimal place.
 
 - `ssd_gof()` now returns missing values for the `ad`, `ks`, and `cvm` statistics when there are fewer than 8 observations, as documented (poissonconsulting/ssdtools#225).
 

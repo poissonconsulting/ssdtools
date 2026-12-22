@@ -160,6 +160,14 @@ ssd_round(0.302, se = 0.05)
 ssd_format(0.302, se = 0.05)
 ```
 
+To format a whole table of hazard concentrations, hazard proportions, or coefficients use `ssd_format_table()`.
+
+```{r}
+set.seed(99)
+hc <- ssd_hc(dists, proportion = c(0.05, 0.2), ci = TRUE, nboot = 100)
+as.data.frame(ssd_format_table(hc)[c("proportion", "est", "se", "lcl", "ucl")])
+```
+
 Both functions round to the first significant figure of the standard error by default.
 To round to the second, as `ssd_coef()` does for the parameter estimates, set `digits = 2`.
 
