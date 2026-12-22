@@ -52,26 +52,88 @@ test_that("ssd_dists_bcanz proportion = TRUE", {
 
 test_that("ssd_fit_bcanz drops lnorm_lnorm collapsed onto tied values", {
   # 26 of 78 values tied at the maximum; full precision required to reproduce
-  data <- data.frame(Conc = c(
-    882, 882, 314.152694603729, 99.934369602017597, 882, 31.410745692261401,
-    217.23125610933201, 548.68470187722301, 41.240569143720698, 882,
-    26.1934042762534, 882, 286.30579376186699, 882, 882, 143.44931088188901,
-    94.392197608371106, 882, 56.070642028172102, 235.241033063988, 882,
-    273.66899429740198, 7.5035334574408399, 67.382640559928504, 882, 882, 882,
-    125.40087037586601, 882, 425.54118271294499, 262.16736467427302,
-    48.664968593418102, 373.62520761574098, 200.21792509352201, 882,
-    101.719906682825, 882, 87.289545820365305, 415.03393363020302, 882,
-    217.90223182246601, 882, 2.1923546854067602, 882, 40.251820114145701,
-    1.45440646634085, 322.115289288285, 882, 43.719013886286596, 882,
-    32.775135005641097, 882, 457.80476903359499, 159.462758794525,
-    45.988450304559599, 39.010971942049302, 882, 33.816123703167101,
-    34.242819592093802, 3.8805474452034701, 37.929171644778599,
-    146.89570409266099, 56.532739819203897, 34.8395083190237,
-    261.30717414838398, 882, 235.34486470400699, 124.019428939394,
-    97.889697348463102, 22.764786082144301, 259.42516653573699, 882,
-    102.010527771756, 882, 1.75410407168703, 378.01409319284602, 882,
-    130.50168925218799
-  ))
+  data <- data.frame(
+    Conc = c(
+      882,
+      882,
+      314.152694603729,
+      99.934369602017597,
+      882,
+      31.410745692261401,
+      217.23125610933201,
+      548.68470187722301,
+      41.240569143720698,
+      882,
+      26.1934042762534,
+      882,
+      286.30579376186699,
+      882,
+      882,
+      143.44931088188901,
+      94.392197608371106,
+      882,
+      56.070642028172102,
+      235.241033063988,
+      882,
+      273.66899429740198,
+      7.5035334574408399,
+      67.382640559928504,
+      882,
+      882,
+      882,
+      125.40087037586601,
+      882,
+      425.54118271294499,
+      262.16736467427302,
+      48.664968593418102,
+      373.62520761574098,
+      200.21792509352201,
+      882,
+      101.719906682825,
+      882,
+      87.289545820365305,
+      415.03393363020302,
+      882,
+      217.90223182246601,
+      882,
+      2.1923546854067602,
+      882,
+      40.251820114145701,
+      1.45440646634085,
+      322.115289288285,
+      882,
+      43.719013886286596,
+      882,
+      32.775135005641097,
+      882,
+      457.80476903359499,
+      159.462758794525,
+      45.988450304559599,
+      39.010971942049302,
+      882,
+      33.816123703167101,
+      34.242819592093802,
+      3.8805474452034701,
+      37.929171644778599,
+      146.89570409266099,
+      56.532739819203897,
+      34.8395083190237,
+      261.30717414838398,
+      882,
+      235.34486470400699,
+      124.019428939394,
+      97.889697348463102,
+      22.764786082144301,
+      259.42516653573699,
+      882,
+      102.010527771756,
+      882,
+      1.75410407168703,
+      378.01409319284602,
+      882,
+      130.50168925218799
+    )
+  )
   expect_warning(
     expect_warning(
       fit <- ssd_fit_bcanz(data),
@@ -79,7 +141,10 @@ test_that("ssd_fit_bcanz drops lnorm_lnorm collapsed onto tied values", {
     ),
     "tied at the maximum"
   )
-  expect_identical(names(fit), c("gamma", "lgumbel", "llogis", "lnorm", "weibull"))
+  expect_identical(
+    names(fit),
+    c("gamma", "lgumbel", "llogis", "lnorm", "weibull")
+  )
 
   expect_warning(
     fit_no_mix <- ssd_fit_bcanz(data, dists = ssd_dists_bcanz(npars = 2)),
@@ -178,11 +243,11 @@ test_that("ssd_hc_bcanz and ssd_hp_bcanz estimates are identical to ssd_hc and s
   fits <- ssd_fit_bcanz(ssddata::ccme_boron)
 
   expect_identical(
-    ssd_hc_bcanz(fits),
+    ssd_hc_bcanz(fits, round = FALSE),
     ssd_hc(fits, proportion = c(0.01, 0.05, 0.1, 0.2))
   )
   expect_identical(
-    ssd_hp_bcanz(fits, proportion = TRUE),
+    ssd_hp_bcanz(fits, proportion = TRUE, round = FALSE),
     ssd_hp(fits, proportion = TRUE)
   )
 })
@@ -196,7 +261,7 @@ test_that("ssd_hc_bcanz and ssd_hp_bcanz work with a single bootstrap sample", {
   withr::local_seed(99)
   hc <- ssd_hc_bcanz(fits, ci = TRUE, nboot = 1, round = FALSE)
   expect_equal(hc$nboot, rep(1, 4))
-  expect_identical(hc$est, ssd_hc_bcanz(fits)$est)
+  expect_identical(hc$est, ssd_hc_bcanz(fits, round = FALSE)$est)
   expect_identical(hc$se, rep(NA_real_, 4))
   expect_identical(hc$lcl, hc$ucl)
   expect_true(all(hc$lcl > 0))
@@ -212,4 +277,117 @@ test_that("ssd_hc_bcanz and ssd_hp_bcanz work with a single bootstrap sample", {
   expect_equal(hp$nboot, 1)
   expect_identical(hp$se, NA_real_)
   expect_identical(hp$lcl, hp$ucl)
+})
+
+test_that("ssd_hc_bcanz rounds by default without confidence limits", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  hc <- ssd_hc_bcanz(fits)
+  unrounded <- ssd_hc_bcanz(fits, round = FALSE)
+  expect_identical(hc$est, c(0.3, 1.3, 2, 5))
+  expect_identical(hc[names(hc) != "est"], unrounded[names(unrounded) != "est"])
+  expect_identical(hc$se, rep(NA_real_, 4))
+  expect_identical(hc$lcl, rep(NA_real_, 4))
+  expect_identical(hc$ucl, rep(NA_real_, 4))
+  expect_equal(hc$nboot, rep(0, 4))
+  expect_identical(ssd_hc_bcanz(fits, round = TRUE), hc)
+})
+
+test_that("ssd_hc_bcanz rounding without confidence limits uses 100 bootstrap samples", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  withr::with_seed(222, {
+    boot <- ssd_hc_bcanz(fits, ci = TRUE, nboot = 100, round = FALSE)
+  })
+  expect_identical(ssd_hc_bcanz(fits)$est, ssd_round(boot$est, boot$se))
+})
+
+test_that("ssd_hc_bcanz rounding without confidence limits is reproducible", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  withr::with_seed(1, hc1 <- ssd_hc_bcanz(fits))
+  withr::with_seed(2, hc2 <- ssd_hc_bcanz(fits))
+  expect_identical(hc1, hc2)
+})
+
+test_that("ssd_hc_bcanz rounding without confidence limits leaves the random number state", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  withr::local_seed(42)
+  seed <- .Random.seed
+  ssd_hc_bcanz(fits)
+  expect_identical(.Random.seed, seed)
+  ssd_hp_bcanz(fits, proportion = TRUE)
+  expect_identical(.Random.seed, seed)
+})
+
+test_that("ssd_hc_bcanz rounds each distribution without confidence limits", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  hc <- ssd_hc_bcanz(fits, proportion = 0.05, average = FALSE)
+  unrounded <- ssd_hc_bcanz(
+    fits,
+    proportion = 0.05,
+    average = FALSE,
+    round = FALSE
+  )
+  expect_identical(hc$dist, unrounded$dist)
+  expect_false(identical(hc$est, unrounded$est))
+  expect_equal(hc$est, unrounded$est, tolerance = 0.1)
+})
+
+test_that("ssd_hc_bcanz warns and does not round when no standard error", {
+  data <- ssddata::ccme_boron
+  data$Weight <- rep(c(1, 2), 14)
+  fits <- ssd_fit_dists(data, weight = "Weight", dists = ssd_dists_bcanz())
+
+  expect_warning(
+    hc <- ssd_hc_bcanz(fits),
+    "4 values were not rounded"
+  )
+  expect_identical(hc, ssd_hc_bcanz(fits, round = FALSE))
+})
+
+test_that("ssd_hp_bcanz rounds by default without confidence limits", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  hp <- ssd_hp_bcanz(fits, conc = c(1, 100), proportion = TRUE)
+  unrounded <- ssd_hp_bcanz(
+    fits,
+    conc = c(1, 100),
+    proportion = TRUE,
+    round = FALSE
+  )
+  expect_identical(hp$est, c(0.04, 0.97))
+  expect_identical(hp[names(hp) != "est"], unrounded[names(unrounded) != "est"])
+  expect_identical(hp$se, rep(NA_real_, 2))
+
+  withr::with_seed(222, {
+    boot <- ssd_hp_bcanz(
+      fits,
+      conc = c(1, 100),
+      ci = TRUE,
+      nboot = 100,
+      proportion = TRUE,
+      round = FALSE
+    )
+  })
+  expect_identical(hp$est, ssd_round(boot$est, boot$se, bound = 1))
+})
+
+test_that("ssd_hp_bcanz rounds percentages without confidence limits", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  lifecycle::expect_deprecated(
+    hp <- ssd_hp_bcanz(fits, conc = c(1, 100), proportion = FALSE)
+  )
+  expect_identical(hp$est, c(4, 97))
+})
+
+test_that("ssd_hc_bcanz and ssd_hp_bcanz error on invalid ci or round", {
+  fits <- ssd_fit_bcanz(ssddata::ccme_boron)
+
+  expect_chk_error(ssd_hc_bcanz(fits, round = NA))
+  expect_chk_error(ssd_hc_bcanz(fits, ci = 1))
+  expect_chk_error(ssd_hp_bcanz(fits, proportion = TRUE, round = "yes"))
 })

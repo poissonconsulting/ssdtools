@@ -142,8 +142,10 @@ set.seed(99)
 as.data.frame(ssd_hp(dists, conc = c(1, 100), ci = TRUE, nboot = 100, proportion = TRUE, round = TRUE)[c("conc", "est", "se", "lcl", "ucl")])
 ```
 
-As the rounding is based on the standard error, `round = TRUE` requires `ci = TRUE`.
-`ssd_hc_bcanz()` and `ssd_hp_bcanz()` round by default when `ci = TRUE`.
+As the rounding is based on the standard error, `round = TRUE` requires `ci = TRUE` in `ssd_hc()` and `ssd_hp()`.
+`ssd_hc_bcanz()` and `ssd_hp_bcanz()` round by default.
+When `ci = FALSE` they round the estimates using the standard errors from 100 bootstrap samples, which are generated with a fixed seed so that the result is reproducible.
+An estimate rounded in this way can differ by one decimal place from the one rounded with `ci = TRUE`, which should be used for values reported as final.
 
 To apply the same rule to other values use `ssd_round()`, with `bound = 1` for hazard proportions.
 

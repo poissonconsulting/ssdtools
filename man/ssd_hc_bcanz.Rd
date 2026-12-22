@@ -12,7 +12,7 @@ ssd_hc_bcanz(
   ci = FALSE,
   nboot = 10000,
   min_pboot = 0.8,
-  round = ci
+  round = TRUE
 )
 }
 \arguments{
@@ -33,21 +33,10 @@ proportion of bootstrap samples that must successfully fit (return a likelihood)
 to report the confidence intervals.}
 
 \item{round}{A flag specifying whether to round the estimates, standard
-errors and confidence limits for reporting.
-It must be \code{FALSE} when \code{ci = FALSE} because the rounding is based on the
-standard error (SE).
-The SE is rounded to one significant figure and the estimate (\code{est}) is
-rounded to the decimal place of the rounded SE, or to one significant
-figure where the rounded SE is greater than the estimate, following the
-Australian and New Zealand Guidelines for Fresh and Marine Water Quality
-(see \code{\link[=ssd_round]{ssd_round()}}).
-In addition, the lower (\code{lcl}) and upper (\code{ucl}) confidence limits are
-rounded to the same decimal place as the estimate but to at least one
-significant figure.
-Estimates without an SE (as when the proportion of bootstrap samples that
-converged is less than \code{min_pboot}) are not rounded, nor are their
-confidence limits, and a warning is given.
-Calculations should be performed on the unrounded values.}
+errors and confidence limits for reporting (see \code{\link[=ssd_round]{ssd_round()}}).
+When \code{ci = FALSE} only the estimates are rounded, using standard errors
+from 100 bootstrap samples that are generated with a fixed seed and not
+returned.}
 }
 \value{
 A tibble of corresponding hazard concentrations.
@@ -59,6 +48,14 @@ BC, Canada, Australia and New Zealand for official guidelines.
 This function can take several minutes to run with recommended 10,000 iterations.
 }
 \details{
+By default the estimates are rounded for reporting from their standard
+errors.
+Without confidence intervals (\code{ci = FALSE}) the standard errors come from
+100 bootstrap samples, so an estimate can differ by one decimal place from
+the one rounded with confidence intervals.
+Values reported as final should be taken with \code{ci = TRUE}, and
+calculations should use \code{round = FALSE}.
+
 A message is given when rounding makes the estimates for two adjacent
 proportions equal.
 The values are left unchanged as the ANZG guidance leaves the resolution
