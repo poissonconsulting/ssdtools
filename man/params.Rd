@@ -85,9 +85,9 @@ or to use the geometric mean instead (\code{est_method = 'geometric'}).}
 
 \item{fitdists}{An object of class fitdists.}
 
-\item{hc}{A value between 0 and 1 indicating the proportion hazard concentration (or NULL).}
+\item{hc}{A numeric vector of one or more values between 0 and 1 indicating the proportion hazard concentrations (or NULL).}
 
-\item{hc_value}{A number of the hazard concentration value to offset.}
+\item{hc_value}{A numeric vector of one or more hazard concentration values to offset.}
 
 \item{label}{A string of the column in data with the labels.}
 

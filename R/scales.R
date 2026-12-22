@@ -47,13 +47,13 @@ ssd_label_comma <- function(
 }
 
 #' Label numbers with significant digits and comma.
-#' If `hc_value` is present in breaks, put on new line and make bold.
+#' If a value of `hc_value` is present in breaks, put on new line and make bold.
 #'
 #' @inheritParams params
 #'
 #' @return A "labelling" function that takes a vector x and
 #' returns a character vector of `length(x)` giving a label for each input value.
-#' The label for `hc_value` is prefixed with a newline so that it is drawn
+#' The label for each value of `hc_value` is prefixed with a newline so that it is drawn
 #' on its own line, and bold by [ssd_element_text_hc()].
 #' @seealso [scales::label_comma()] and [ssd_element_text_hc()]
 #' @export
@@ -71,7 +71,9 @@ ssd_label_comma_hc <- function(
   decimal.mark = getOption("OutDec", ".")
 ) {
   chk_unused(...)
-  chk_number(hc_value)
+  chk_numeric(hc_value)
+  chk_not_any_na(hc_value)
+  chk_gt(length(hc_value))
 
   function(x) {
     label_fun <- ssd_label_comma(
@@ -79,11 +81,11 @@ ssd_label_comma_hc <- function(
       big.mark = big.mark,
       decimal.mark = decimal.mark
     )
-    hc_label <- label_fun(hc_value)
+    hc_labels <- label_fun(hc_value)
     purrr::map_chr(
       label_fun(x),
       ~ {
-        if (is.na(.x) || .x != hc_label) {
+        if (is.na(.x) || !.x %in% hc_labels) {
           return(.x)
         }
         paste0("\n", .x)

@@ -62,6 +62,8 @@
 
 - `ssd_gof()` now returns missing values for the `ad`, `ks`, and `cvm` statistics when there are fewer than 8 observations, as documented (poissonconsulting/ssdtools#225).
 
+- `ssd_plot()` no longer errors when `hc` has more than one value, and `ssd_label_comma_hc()` now accepts more than one `hc_value` (poissonconsulting/ssdtools#253).
+
 - `ssd_pinvpareto()` is now 0 below and 1 above the support of the distribution.
 
 - `ssd_qinvpareto()`, `ssd_qlnorm_lnorm()`, `ssd_qlogis_logis()`, and `ssd_qmulti()` now return the limits of the support of the distribution for probabilities of 0 and 1 (poissonconsulting/ssdtools#195).

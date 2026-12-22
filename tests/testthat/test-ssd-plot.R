@@ -152,3 +152,10 @@ test_that("ssd_plot size is deprecated", {
     ssd_plot(ssddata::ccme_boron, boron_pred, size = 5)
   )
 })
+
+test_that("ssd_plot with more than one hc value", {
+  gp <- ssd_plot(ssddata::ccme_boron, boron_pred, hc = c(0.05, 0.2))
+  labels <- ggplot2::ggplot_build(gp)$layout$panel_params[[1]]$x$get_labels()
+  expect_true(all(c("\n1.26", "\n4.81") %in% labels))
+  expect_snapshot_plot(gp, "boron_hc_multi")
+})
