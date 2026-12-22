@@ -2,15 +2,18 @@
 % Please edit documentation in R/round.R
 \name{ssd_round}
 \alias{ssd_round}
-\title{Round Hazard Concentrations}
+\title{Round Hazard Concentrations and Proportions}
 \usage{
-ssd_round(x, se)
+ssd_round(x, se, bound = Inf)
 }
 \arguments{
 \item{x}{A numeric vector of values to round.}
 
 \item{se}{A non-negative numeric vector of the standard errors of \code{x}
 of length 1 or the same length as \code{x}.}
+
+\item{bound}{A positive number of the upper bound of \code{x}.
+By default \code{Inf} (no upper bound).}
 }
 \value{
 A numeric vector of the rounded values.
@@ -36,19 +39,29 @@ The rule is applied to the decimal representation of the value
 so that, for example, 0.15 rounds to 0.2 and 0.25 rounds to 0.2.
 }
 
+For values with an upper bound, such as hazard proportions (\code{bound = 1}) or
+percentages (\code{bound = 100}), ssdtools extends the rule by counting the
+significant figures from the nearer of 0 and \code{bound}, so that a value close
+to the bound is not rounded to it.
+
 Values whose SE is missing, zero, or not finite are not rounded and a
 warning is given.
 Calculations should be performed on the unrounded values.
-The returned values are numeric and so do not retain trailing zeros.
+The returned values are numeric and so do not retain trailing zeros;
+use \code{\link[=ssd_format]{ssd_format()}} to get them as strings that do.
 }
 \examples{
 ssd_round(5.6738, se = 0.4536)
 ssd_round(1713, se = 1200)
 ssd_round(c(7.45, 7.55), se = 0.1)
+
+# a hazard proportion close to 1
+ssd_round(0.9995, se = 0.001)
+ssd_round(0.9995, se = 0.001, bound = 1)
 }
 \references{
 Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.
 }
 \seealso{
-\code{\link[=ssd_hc]{ssd_hc()}}
+\code{\link[=ssd_format]{ssd_format()}} and \code{\link[=ssd_hc]{ssd_hc()}}
 }

@@ -294,3 +294,120 @@ test_that("ssd_hp_bcanz round defaults to ci", {
   )
   expect_chk_error(ssd_hp_bcanz(fit, proportion = TRUE, round = TRUE))
 })
+
+test_that("ssd_format retains significant trailing zeros", {
+  expect_identical(ssd_format(0.302, se = 0.05), "0.30")
+  expect_identical(ssd_format(0.3, se = 0.05), "0.30")
+  expect_identical(ssd_format(1.2, se = 0.004), "1.200")
+  expect_identical(ssd_format(2.96, se = 0.2), "3.0")
+  expect_identical(ssd_format(10.04, se = 0.3), "10.0")
+})
+
+test_that("ssd_format matches ssd_round", {
+  x <- c(5.6738, 1713, 0.335, 336.6, 938.6, 1503, 2525)
+  se <- c(0.4536, 1200, 3.53, 400, 500, 600, 800)
+  expect_identical(
+    ssd_format(x, se),
+    c("5.7", "2000", "0.3", "300", "900", "1500", "2500")
+  )
+  expect_identical(as.numeric(ssd_format(x, se)), ssd_round(x, se))
+  expect_identical(
+    ssd_format(c(7.450, 7.55, 7.4501), se = 0.1),
+    c("7.4", "7.6", "7.5")
+  )
+  expect_identical(ssd_format(123456789, se = 1000), "123457000")
+})
+
+test_that("ssd_format warns and does not round when se missing", {
+  expect_warning(
+    expect_identical(ssd_format(1.2649, se = NA_real_), "1.2649"),
+    "^1 value was not rounded"
+  )
+  expect_warning(
+    expect_identical(
+      ssd_format(c(1.2649, 1.2649), se = c(0.825, NA)),
+      c("1.3", "1.2649")
+    ),
+    "^1 value was not rounded"
+  )
+})
+
+test_that("ssd_format handles special values", {
+  expect_identical(ssd_format(numeric(), se = 1), character())
+  expect_identical(ssd_format(NA_real_, se = 1), NA_character_)
+  expect_identical(ssd_format(0, se = 1), "0")
+  expect_identical(ssd_format(Inf, se = 1), "Inf")
+  expect_identical(ssd_format(-1.2649, se = 0.0825), "-1.26")
+  expect_identical(ssd_format(-0.04, se = 0.5), "-0.04")
+  expect_identical(ssd_format(0.04, se = 0.5), "0.04")
+})
+
+test_that("ssd_format errors on incompatible se", {
+  expect_error(ssd_format(1), "argument \"se\" is missing")
+  expect_error(ssd_format(1:3, se = 1:2), "`se` must be length 1")
+  expect_chk_error(ssd_format("1", se = 1))
+  expect_chk_error(ssd_format(1, se = -1))
+})
+
+test_that("ssd_format gives the same string for a rounded value", {
+  x <- c(5.6738, 1713, 0.335, 0.302, 0.096)
+  se <- c(0.4536, 1200, 3.53, 0.05, 0.5)
+  expect_identical(ssd_format(ssd_round(x, se), se), ssd_format(x, se))
+  expect_identical(ssd_format(0.3, se = 0.05), "0.30")
+})
+
+test_that("ssd_format gives one significant figure when rounding carries", {
+  expect_identical(ssd_format(0.096, se = 0.5), "0.1")
+  expect_identical(ssd_format(0.96, se = 5), "1")
+  expect_identical(ssd_format(0.99904, se = 0.5, bound = 1), "0.999")
+  expect_identical(ssd_format(0.996, se = 0.01), "1.00")
+})
+
+test_that("ssd_round and ssd_format count significant figures from bound", {
+  expect_identical(ssd_round(0.9995, se = 0.001), 1)
+  expect_identical(ssd_round(0.9995, se = 0.001, bound = 1), 0.9995)
+  expect_identical(ssd_round(99.95, se = 0.1, bound = 100), 99.95)
+  expect_identical(ssd_round(0.97255, se = 0.0285, bound = 1), 0.97)
+  expect_identical(ssd_round(0.302, se = 0.05, bound = 1), 0.3)
+  expect_identical(ssd_round(1, se = 0.1, bound = 1), 1)
+
+  expect_identical(ssd_format(0.99952, se = 0.001, bound = 1), "0.9995")
+  expect_identical(ssd_format(99.952, se = 0.1, bound = 100), "99.95")
+  expect_identical(ssd_format(0.302, se = 0.05, bound = 1), "0.30")
+  expect_identical(ssd_format(1, se = 0.1, bound = 1), "1")
+})
+
+test_that("ssd_round with bound matches ssd_hp round", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron, dists = c("lnorm", "llogis"))
+  conc <- c(0.1, 1, 10, 100, 1000)
+  withr::local_seed(10)
+  hp <- ssd_hp(fits, conc = conc, ci = TRUE, nboot = 10, proportion = TRUE)
+  withr::local_seed(10)
+  rounded <- ssd_hp(
+    fits,
+    conc = conc,
+    ci = TRUE,
+    nboot = 10,
+    proportion = TRUE,
+    round = TRUE
+  )
+  expect_identical(ssd_round(hp$est, hp$se, bound = 1), rounded$est)
+  expect_identical(
+    as.numeric(ssd_format(hp$est, hp$se, bound = 1)),
+    rounded$est
+  )
+})
+
+test_that("ssd_round and ssd_format error on invalid bound", {
+  expect_chk_error(ssd_round(0.5, se = 0.1, bound = 0))
+  expect_chk_error(ssd_round(0.5, se = 0.1, bound = c(1, 100)))
+  expect_chk_error(ssd_round(0.5, se = 0.1, bound = NA_real_))
+  expect_error(
+    ssd_round(1.2, se = 0.1, bound = 1),
+    "`x` must not be greater than `bound`"
+  )
+  expect_error(
+    ssd_format(1.2, se = 0.1, bound = 1),
+    "`x` must not be greater than `bound`"
+  )
+})

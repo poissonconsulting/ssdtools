@@ -22,6 +22,8 @@
 
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
 
+- Added `ssd_format()` to round values in the same way as `ssd_round()` and return them as strings that retain their significant trailing zeros (poissonconsulting/ssdtools#218).
+
 - Added a `svalue = FALSE` argument to `ssd_gof()` to return the s-values of the Anderson-Darling, Kolmogorov-Smirnov, and Cramer-von Mises tests (poissonconsulting/ssdtools#228).
 
 - Added a `round = FALSE` argument to `ssd_hc()` and `ssd_hp()` to round the estimates, standard errors, and confidence limits (#408, poissonconsulting/ssdtools#213).
@@ -29,6 +31,8 @@
 - `ssd_hc_bcanz()` now gives a message when rounding makes the estimates for two adjacent proportions equal (poissonconsulting/ssdtools#219).
 
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
+
+- Added a `bound = Inf` argument to `ssd_round()` so that values with an upper bound, such as hazard proportions, are rounded in the same way as by `ssd_hp(round = TRUE)`.
 
 ## Deprecations
 
