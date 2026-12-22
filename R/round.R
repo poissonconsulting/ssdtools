@@ -39,6 +39,13 @@
 #' significant figures from the nearer of 0 and `bound`, so that a value close
 #' to the bound is not rounded to it.
 #'
+#' The `digits` argument sets the number of significant figures of the SE that
+#' are kept.
+#' The default of 1 is the rule above.
+#' With `digits = 2` the SE is rounded to two significant figures and the
+#' value is reported to the decimal place of the second of them, or to two
+#' significant figures where the reported SE is greater than the value.
+#'
 #' Values whose SE is missing, zero, or not finite are not rounded and a
 #' warning is given.
 #' Calculations should be performed on the unrounded values.
@@ -50,6 +57,8 @@
 #'   of length 1 or the same length as `x`.
 #' @param bound A positive number of the upper bound of `x`.
 #'   By default `Inf` (no upper bound).
+#' @param digits A positive whole number of the number of significant figures
+#'   of the SE to round to.
 #' @return A numeric vector of the rounded values.
 #' @references
 #'
@@ -65,12 +74,17 @@
 #' # a hazard proportion close to 1
 #' ssd_round(0.9995, se = 0.001)
 #' ssd_round(0.9995, se = 0.001, bound = 1)
-ssd_round <- function(x, se, bound = Inf) {
+#'
+#' # to the second significant figure of the SE
+#' ssd_round(5.6738, se = 0.4536, digits = 2)
+ssd_round <- function(x, se, bound = Inf, digits = 1) {
   chk_numeric(x)
   chk_numeric(se)
   chk_gte(se, 0)
   chk_number(bound)
   chk_gt(bound, 0)
+  chk_whole_number(digits)
+  chk_gte(digits, 1)
   if (any(x > bound, na.rm = TRUE)) {
     abort_chk("`x` must not be greater than `bound` (", bound, ").")
   }
@@ -82,9 +96,9 @@ ssd_round <- function(x, se, bound = Inf) {
     )
   }
   se <- rep_len(se, length(x))
-  digits <- round_digits(x, se, bound)
-  warn_unrounded(x, digits, bound)
-  round_half_even(x, digits)
+  places <- round_digits(x, se, bound, digits)
+  warn_unrounded(x, places, bound)
+  round_half_even(x, places)
 }
 
 #' Format Rounded Hazard Concentrations and Proportions
@@ -114,14 +128,18 @@ ssd_round <- function(x, se, bound = Inf) {
 #'
 #' # a hazard proportion close to 1
 #' ssd_format(0.99952, se = 0.001, bound = 1)
-ssd_format <- function(x, se, bound = Inf) {
-  rounded <- ssd_round(x, se, bound)
+#'
+#' # to the second significant figure of the SE
+#' ssd_format(25.1268, se = 7.6404, digits = 2)
+#' ssd_format(2.5996, se = 0.2346, digits = 2)
+ssd_format <- function(x, se, bound = Inf, digits = 1) {
+  rounded <- ssd_round(x, se, bound, digits)
   # digits from the rounded value so that 0.096 with an SE of 0.5,
   # which rounds to 0.1, is "0.1" not "0.10"
-  digits <- round_digits(rounded, rep_len(se, length(x)), bound)
+  places <- round_digits(rounded, rep_len(se, length(x)), bound, digits)
   formatted <- as.character(rounded)
-  ok <- !is.na(digits)
-  formatted[ok] <- sprintf("%.*f", pmax(digits[ok], 0), rounded[ok])
+  ok <- !is.na(places)
+  formatted[ok] <- sprintf("%.*f", pmax(places[ok], 0), rounded[ok])
   formatted
 }
 
@@ -190,13 +208,13 @@ one_signif_digits <- function(x, bound = Inf) {
   digits
 }
 
-round_digits <- function(x, se, bound = Inf) {
+round_digits <- function(x, se, bound = Inf, digits = 1) {
   dist <- bound_distance(x, bound)
   ok <- is.finite(dist) & dist > 0 & is.finite(se) & se > 0
-  se <- round_half_even(se, one_signif_digits(se))
-  digits <- rep(NA_real_, length(x))
-  digits[ok] <- -first_place(pmin(se[ok], dist[ok]))
-  digits
+  se <- round_half_even(se, one_signif_digits(se) + digits - 1)
+  places <- rep(NA_real_, length(x))
+  places[ok] <- -first_place(pmin(se[ok], dist[ok])) + digits - 1
+  places
 }
 
 round_half_even <- function(x, digits) {

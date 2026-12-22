@@ -160,6 +160,14 @@ ssd_round(0.302, se = 0.05)
 ssd_format(0.302, se = 0.05)
 ```
 
+Both functions round to the first significant figure of the standard error by default.
+To round to the second, as `ssd_coef()` does for the parameter estimates, set `digits = 2`.
+
+```{r}
+ssd_round(5.6738, se = 0.4536, digits = 2)
+ssd_format(2.5996, se = 0.2346, digits = 2)
+```
+
 Calculations should be performed on the unrounded values.
 
 <div id="refs"></div>

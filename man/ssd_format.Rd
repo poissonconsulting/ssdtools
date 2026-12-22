@@ -4,7 +4,7 @@
 \alias{ssd_format}
 \title{Format Rounded Hazard Concentrations and Proportions}
 \usage{
-ssd_format(x, se, bound = Inf)
+ssd_format(x, se, bound = Inf, digits = 1)
 }
 \arguments{
 \item{x}{A numeric vector of values to round.}
@@ -14,6 +14,9 @@ of length 1 or the same length as \code{x}.}
 
 \item{bound}{A positive number of the upper bound of \code{x}.
 By default \code{Inf} (no upper bound).}
+
+\item{digits}{A positive whole number of the number of significant figures
+of the SE to round to.}
 }
 \value{
 A character vector of the rounded values.
@@ -41,6 +44,10 @@ ssd_format(ssd_round(0.302, se = 0.05), se = 0.05)
 
 # a hazard proportion close to 1
 ssd_format(0.99952, se = 0.001, bound = 1)
+
+# to the second significant figure of the SE
+ssd_format(25.1268, se = 7.6404, digits = 2)
+ssd_format(2.5996, se = 0.2346, digits = 2)
 }
 \seealso{
 \code{\link[=ssd_round]{ssd_round()}} and \code{\link[=ssd_hc]{ssd_hc()}}

@@ -40,6 +40,8 @@
 
 - Added a `bound = Inf` argument to `ssd_round()` so that values with an upper bound, such as hazard proportions, are rounded in the same way as by `ssd_hp(round = TRUE)`.
 
+- Added a `digits = 1` argument to `ssd_round()` and `ssd_format()` to set the number of significant figures of the standard error to round to (poissonconsulting/ssdtools#218).
+
 ## Deprecations
 
 - `comma_signif()` now warns that it is deprecated.

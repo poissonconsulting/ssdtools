@@ -4,7 +4,7 @@
 \alias{ssd_round}
 \title{Round Hazard Concentrations and Proportions}
 \usage{
-ssd_round(x, se, bound = Inf)
+ssd_round(x, se, bound = Inf, digits = 1)
 }
 \arguments{
 \item{x}{A numeric vector of values to round.}
@@ -14,6 +14,9 @@ of length 1 or the same length as \code{x}.}
 
 \item{bound}{A positive number of the upper bound of \code{x}.
 By default \code{Inf} (no upper bound).}
+
+\item{digits}{A positive whole number of the number of significant figures
+of the SE to round to.}
 }
 \value{
 A numeric vector of the rounded values.
@@ -44,6 +47,13 @@ percentages (\code{bound = 100}), ssdtools extends the rule by counting the
 significant figures from the nearer of 0 and \code{bound}, so that a value close
 to the bound is not rounded to it.
 
+The \code{digits} argument sets the number of significant figures of the SE that
+are kept.
+The default of 1 is the rule above.
+With \code{digits = 2} the SE is rounded to two significant figures and the
+value is reported to the decimal place of the second of them, or to two
+significant figures where the reported SE is greater than the value.
+
 Values whose SE is missing, zero, or not finite are not rounded and a
 warning is given.
 Calculations should be performed on the unrounded values.
@@ -58,6 +68,9 @@ ssd_round(c(7.45, 7.55), se = 0.1)
 # a hazard proportion close to 1
 ssd_round(0.9995, se = 0.001)
 ssd_round(0.9995, se = 0.001, bound = 1)
+
+# to the second significant figure of the SE
+ssd_round(5.6738, se = 0.4536, digits = 2)
 }
 \references{
 Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.
