@@ -18,8 +18,6 @@
 #' Label numbers with significant digits and comma
 #'
 #' @inheritParams params
-#' @param hc_label A character vector of the labels to use for the values of
-#'   `hc_value` (or NULL to label them like the other breaks).
 #'
 #' @return A "labelling" function that takes a vector x and
 #' returns a character vector of `length(x)` giving a label for each input value.
@@ -52,6 +50,8 @@ ssd_label_comma <- function(
 #' If a value of `hc_value` is present in breaks, put on new line and make bold.
 #'
 #' @inheritParams params
+#' @param hc_label A character vector of the labels to use for the values of
+#'   `hc_value` (or NULL to label them like the other breaks).
 #'
 #' @return A "labelling" function that takes a vector x and
 #' returns a character vector of `length(x)` giving a label for each input value.
