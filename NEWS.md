@@ -16,13 +16,19 @@
 
 ## Additions
 
+- Added a `round = FALSE` argument to `coef()` and `tidy()` to round the estimates and standard errors for reporting.
+
 - Added a `round = FALSE` argument to `glance()` to round the values in the same way as `ssd_gof()`.
 
 - Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitburrlioz()` so that it has all the arguments of `ssd_hc()`.
 
 - Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitdists()` so that it has all the arguments of `ssd_hc()` (#452).
 
+- Added `ssd_coef()` to get the parameter estimates and standard errors rounded for reporting, with each standard error rounded to two significant figures and its estimate to the same decimal place.
+
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
+
+- Added `ssd_format()` to round values in the same way as `ssd_round()` and return them as strings that retain their significant trailing zeros (poissonconsulting/ssdtools#218).
 
 - Added a `svalue = FALSE` argument to `ssd_gof()` to return the s-values of the Anderson-Darling, Kolmogorov-Smirnov, and Cramer-von Mises tests (poissonconsulting/ssdtools#228).
 
@@ -31,6 +37,8 @@
 - `ssd_hc_bcanz()` now gives a message when rounding makes the estimates for two adjacent proportions equal (poissonconsulting/ssdtools#219).
 
 - Added `ssd_round()` to round estimates based on their standard errors following the ANZG rule (#408).
+
+- Added a `bound = Inf` argument to `ssd_round()` so that values with an upper bound, such as hazard proportions, are rounded in the same way as by `ssd_hp(round = TRUE)`.
 
 ## Deprecations
 

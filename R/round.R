@@ -15,7 +15,7 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
-#' Round Hazard Concentrations
+#' Round Hazard Concentrations and Proportions
 #'
 #' Rounds values for reporting using the rule in section 3.7.2 of the
 #' Australian and New Zealand method for deriving water quality guideline
@@ -34,29 +34,46 @@
 #'   The rule is applied to the decimal representation of the value
 #'   so that, for example, 0.15 rounds to 0.2 and 0.25 rounds to 0.2.
 #'
+#' For values with an upper bound, such as hazard proportions (`bound = 1`) or
+#' percentages (`bound = 100`), ssdtools extends the rule by counting the
+#' significant figures from the nearer of 0 and `bound`, so that a value close
+#' to the bound is not rounded to it.
+#'
 #' Values whose SE is missing, zero, or not finite are not rounded and a
 #' warning is given.
 #' Calculations should be performed on the unrounded values.
-#' The returned values are numeric and so do not retain trailing zeros.
+#' The returned values are numeric and so do not retain trailing zeros;
+#' use [ssd_format()] to get them as strings that do.
 #'
 #' @param x A numeric vector of values to round.
 #' @param se A non-negative numeric vector of the standard errors of `x`
 #'   of length 1 or the same length as `x`.
+#' @param bound A positive number of the upper bound of `x`.
+#'   By default `Inf` (no upper bound).
 #' @return A numeric vector of the rounded values.
 #' @references
 #'
 #' Warne, M.St.J., Batley, G.E., van Dam, R.A., Chapman, J.C., Fox, D.R., Hickey, C.W., Stauber, J.L., and Fisher, R. 2025. Method for deriving Australian and New Zealand water quality guideline values for protecting aquatic ecosystems from toxicants - update of 2018 version. Prepared for the Australian and New Zealand Guidelines for Fresh and Marine Water Quality. Australian and New Zealand Governments and Australian state and territory governments, Canberra, ACT, Australia.
 #'
-#' @seealso [ssd_hc()]
+#' @seealso [ssd_format()] and [ssd_hc()]
 #' @export
 #' @examples
 #' ssd_round(5.6738, se = 0.4536)
 #' ssd_round(1713, se = 1200)
 #' ssd_round(c(7.45, 7.55), se = 0.1)
-ssd_round <- function(x, se) {
+#'
+#' # a hazard proportion close to 1
+#' ssd_round(0.9995, se = 0.001)
+#' ssd_round(0.9995, se = 0.001, bound = 1)
+ssd_round <- function(x, se, bound = Inf) {
   chk_numeric(x)
   chk_numeric(se)
   chk_gte(se, 0)
+  chk_number(bound)
+  chk_gt(bound, 0)
+  if (any(x > bound, na.rm = TRUE)) {
+    abort_chk("`x` must not be greater than `bound` (", bound, ").")
+  }
   if (!length(se) %in% c(1L, length(x))) {
     abort_chk(
       "`se` must be length 1 or the same length as `x` (",
@@ -65,9 +82,47 @@ ssd_round <- function(x, se) {
     )
   }
   se <- rep_len(se, length(x))
-  digits <- round_digits(x, se)
-  warn_unrounded(x, digits)
+  digits <- round_digits(x, se, bound)
+  warn_unrounded(x, digits, bound)
   round_half_even(x, digits)
+}
+
+#' Format Rounded Hazard Concentrations and Proportions
+#'
+#' Rounds values in the same way as [ssd_round()] and returns them as strings
+#' that retain their significant trailing zeros, so that for example a value
+#' of 0.302 with a standard error (SE) of 0.05 is returned as `"0.30"`.
+#'
+#' The strings are for reporting, in a table for example.
+#' The values can be unrounded or already rounded, as rounding a rounded value
+#' does not change it.
+#' Values whose SE is missing, zero, or not finite are not rounded and a
+#' warning is given.
+#' Calculations should be performed on the unrounded values.
+#'
+#' @inheritParams ssd_round
+#' @return A character vector of the rounded values.
+#' @seealso [ssd_round()] and [ssd_hc()]
+#' @export
+#' @examples
+#' ssd_format(0.302, se = 0.05)
+#' ssd_format(5.6738, se = 0.4536)
+#' ssd_format(1713, se = 1200)
+#'
+#' # a rounded value
+#' ssd_format(ssd_round(0.302, se = 0.05), se = 0.05)
+#'
+#' # a hazard proportion close to 1
+#' ssd_format(0.99952, se = 0.001, bound = 1)
+ssd_format <- function(x, se, bound = Inf) {
+  rounded <- ssd_round(x, se, bound)
+  # digits from the rounded value so that 0.096 with an SE of 0.5,
+  # which rounds to 0.1, is "0.1" not "0.10"
+  digits <- round_digits(rounded, rep_len(se, length(x)), bound)
+  formatted <- as.character(rounded)
+  ok <- !is.na(digits)
+  formatted[ok] <- sprintf("%.*f", pmax(digits[ok], 0), rounded[ok])
+  formatted
 }
 
 chk_round <- function(round, ci) {

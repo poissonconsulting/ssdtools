@@ -42,6 +42,7 @@ reference:
   - ssd_hc_bcanz
   - ssd_hp
   - ssd_hp_bcanz
+  - ssd_format
   - ssd_round
 - title: Manipulate Data
   desc: Functions that manipulate data
@@ -58,6 +59,7 @@ reference:
   - glance.fitdists
   - predict.fitburrlioz
   - predict.fitdists
+  - ssd_coef
   - ssd_gof
   - subset.fitdists
   - tidy.fitdists
