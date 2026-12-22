@@ -411,3 +411,70 @@ test_that("ssd_round and ssd_format error on invalid bound", {
     "`x` must not be greater than `bound`"
   )
 })
+
+test_that("ssd_round and ssd_format digits default is one significant figure", {
+  x <- c(5.6738, 1713, 0.302, 0.096, NA, 0)
+  se <- c(0.4536, 1200, 0.05, 0.5, 1, 1)
+  expect_identical(ssd_round(x, se, digits = 1), ssd_round(x, se))
+  expect_identical(ssd_format(x, se, digits = 1), ssd_format(x, se))
+})
+
+test_that("ssd_round digits rounds to that significant figure of se", {
+  expect_identical(ssd_round(5.6738, se = 0.4536, digits = 2), 5.67)
+  expect_identical(ssd_round(5.6738, se = 0.4536, digits = 3), 5.674)
+  expect_identical(ssd_round(25.1268, se = 7.6404, digits = 2), 25.1)
+  expect_identical(ssd_round(123456, se = 7640, digits = 2), 123500)
+  expect_identical(ssd_round(-2.5616, se = 0.2346, digits = 2), -2.56)
+  # se of 0.0996 is 0.10 to two significant figures
+  expect_identical(ssd_round(1.23456, se = 0.0996, digits = 2), 1.23)
+  # se of 0.0996 is 0.1 to one significant figure
+  expect_identical(ssd_round(1.23456, se = 0.0996), 1.2)
+})
+
+test_that("ssd_round digits gives that many significant figures when se greater", {
+  expect_identical(ssd_round(1713, se = 12000, digits = 2), 1700)
+  expect_identical(ssd_round(0.002604, se = 0.009973, digits = 2), 0.0026)
+  expect_identical(
+    ssd_round(0.99954, se = 0.01, bound = 1, digits = 2),
+    0.99954
+  )
+  expect_identical(
+    ssd_round(0.999543, se = 0.01, bound = 1, digits = 2),
+    0.99954
+  )
+})
+
+test_that("ssd_format digits retains significant trailing zeros", {
+  expect_identical(ssd_format(25.1268, se = 7.6404, digits = 2), "25.1")
+  expect_identical(ssd_format(2.5996, se = 0.2346, digits = 2), "2.60")
+  expect_identical(ssd_format(73.012, se = 4.1, digits = 2), "73.0")
+  expect_identical(ssd_format(123456, se = 7640, digits = 2), "123500")
+  expect_identical(ssd_format(0.0996, se = 0.5, digits = 2), "0.10")
+  x <- c(5.6738, 1713, 0.302, 0.096)
+  se <- c(0.4536, 1200, 0.05, 0.5)
+  expect_identical(
+    as.numeric(ssd_format(x, se, digits = 2)),
+    ssd_round(x, se, digits = 2)
+  )
+  expect_identical(
+    ssd_format(ssd_round(x, se, digits = 2), se, digits = 2),
+    ssd_format(x, se, digits = 2)
+  )
+})
+
+test_that("ssd_round digits matches ssd_coef where se less than estimate", {
+  fits <- ssd_fit_dists(ssddata::ccme_boron)
+  coef <- tidy(fits)
+  expect_true(all(coef$se < abs(coef$est)))
+  bound <- ifelse(coef$term == "pmix", 1, Inf)
+  rounded <- mapply(ssd_round, coef$est, coef$se, bound, digits = 2)
+  expect_identical(rounded, ssd_coef(fits)$est)
+})
+
+test_that("ssd_round and ssd_format error on invalid digits", {
+  expect_chk_error(ssd_round(1, 1, digits = 0))
+  expect_chk_error(ssd_round(1, 1, digits = 1.5))
+  expect_chk_error(ssd_round(1, 1, digits = c(1, 2)))
+  expect_chk_error(ssd_round(1, 1, digits = NA_real_))
+  expect_chk_error(ssd_format(1, 1, digits = 0))
+})
