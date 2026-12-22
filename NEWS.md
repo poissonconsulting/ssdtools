@@ -16,9 +16,13 @@
 
 ## Additions
 
+- Added a `round = FALSE` argument to `coef()` and `tidy()` to round the estimates and standard errors for reporting.
+
 - Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitburrlioz()` so that it has all the arguments of `ssd_hc()`.
 
 - Added `round = FALSE`, `samples = FALSE`, and `save_to = NULL` arguments to `predict.fitdists()` so that it has all the arguments of `ssd_hc()` (#452).
+
+- Added `ssd_coef()` to get the parameter estimates and standard errors rounded for reporting, with each standard error rounded to two significant figures and its estimate to the same decimal place.
 
 - Added `ssd_ecdf()` and `ssd_ecdf_data()`, which replace `ssd_ecd()` and `ssd_ecd_data()` (poissonconsulting/ssdtools#153).
 

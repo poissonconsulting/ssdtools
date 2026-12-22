@@ -59,6 +59,7 @@ reference:
   - glance.fitdists
   - predict.fitburrlioz
   - predict.fitdists
+  - ssd_coef
   - ssd_gof
   - subset.fitdists
   - tidy.fitdists
